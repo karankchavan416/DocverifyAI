@@ -1,0 +1,10 @@
+{
+  "name": "grc_passport_32_fake_4_6",
+  "ctype": "Inpaint_and_Rewrite",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "grc_passport_32.jpg",
+  "second_src": "None",
+  "field": "code",
+  "second_field": "None"
+}

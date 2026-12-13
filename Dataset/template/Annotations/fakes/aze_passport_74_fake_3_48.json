@@ -1,0 +1,10 @@
+{
+  "name": "aze_passport_74_fake_3_48",
+  "ctype": "Inpaint_and_Rewrite",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "aze_passport_74.jpg",
+  "second_src": "None",
+  "field": "number",
+  "second_field": "None"
+}

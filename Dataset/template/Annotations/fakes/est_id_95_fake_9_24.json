@@ -1,0 +1,10 @@
+{
+  "name": "est_id_95_fake_9_24",
+  "ctype": "Inpaint_and_Rewrite",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "est_id_95.jpg",
+  "second_src": "None",
+  "field": "number2",
+  "second_field": "None"
+}

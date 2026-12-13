@@ -1,0 +1,10 @@
+{
+  "name": "aze_passport_97_fake_3_114",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "aze_passport_97.jpg",
+  "second_src": "aze_passport_46.jpg",
+  "field": "authority_eng",
+  "second_field": "authority_eng"
+}

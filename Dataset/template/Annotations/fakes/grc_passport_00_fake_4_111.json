@@ -1,0 +1,10 @@
+{
+  "name": "grc_passport_00_fake_4_111",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "grc_passport_00.jpg",
+  "second_src": "grc_passport_11.jpg",
+  "field": "expiry_date",
+  "second_field": "expiry_date"
+}

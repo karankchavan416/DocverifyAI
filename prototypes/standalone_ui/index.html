@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocVerify — AI-Assisted Document Screening & Forensic Decision Support</title>
+
+  <!-- Typography: Space Grotesk (Headings), Inter (Body), JetBrains Mono (Data/MRZ) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dv: {
+              bg: '#E3FDFD',
+              surface: '#CBF1F5',
+              surfaceAlt: '#F2FBFF',
+              surfaceWhite: '#FFFFFF',
+              border: '#A6E3E9',
+              borderLight: '#C8E8F3',
+              primary: '#71C9CE',
+              primaryHover: '#5ebdc2',
+              textMain: '#001F27',
+              textSecondary: '#0F2F38',
+              textMuted: '#1E4D58',
+              pass: '#00696E',
+              passBg: '#E6F4F1',
+              passBorder: '#10B981',
+              warn: '#31647A',
+              warnBg: '#FEF3C7',
+              warnBorder: '#D97706',
+              alert: '#BA1A1A',
+              alertBg: '#FFDAD6',
+              alertBorder: '#EF4444'
+            }
+          },
+          fontFamily: {
+            heading: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          boxShadow: {
+            subtle: '0 1px 3px rgba(0, 31, 39, 0.05)',
+            card: '0 2px 8px -2px rgba(0, 31, 39, 0.08), 0 1px 4px -1px rgba(0, 31, 39, 0.04)',
+            elevated: '0 10px 25px -5px rgba(0, 31, 39, 0.10), 0 8px 10px -6px rgba(0, 31, 39, 0.04)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Base Reset & Core Styles */
+    body {
+      background-color: #E3FDFD;
+      color: #001F27;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Precision Outline Focus for Accessibility */
+    *:focus-visible {
+      outline: 2px solid #001F27 !important;
+      outline-offset: 2px !important;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #CBF1F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #71C9CE;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0F2F38;
+    }
+
+    /* Guilloche Pattern Background for Passport */
+    .guilloche-bg {
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(113, 201, 206, 0.15) 0%, transparent 70%),
+        repeating-linear-gradient(45deg, rgba(166, 227, 233, 0.12) 0px, rgba(166, 227, 233, 0.12) 1px, transparent 1px, transparent 8px),
+        repeating-linear-gradient(-45deg, rgba(166, 227, 233, 0.12) 0px, rgba(166, 227, 233, 0.12) 1px, transparent 1px, transparent 8px);
+    }
+
+    /* Reticle Grid Overlay */
+    .reticle-grid {
+      background-size: 24px 24px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 31, 39, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 31, 39, 0.12) 1px, transparent 1px);
+    }
+
+    /* Heatmap Overlay Transitions */
+    .heatmap-layer {
+      mix-blend-mode: multiply;
+      transition: opacity 0.15s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#E3FDFD] text-[#001F27]">
+
+  <!-- ========================================================================= -->
+  <!-- 1. PERSISTENT TOP NAVIGATION & SYSTEM STATUS BAR                          -->
+  <!-- ========================================================================= -->
+  <header class="sticky top-0 z-50 bg-[#CBF1F5]/95 backdrop-blur-md border-b border-[#A6E3E9] shadow-subtle">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Brand & Prototype Pill -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-[#71C9CE] border border-[#001F27]/20 flex items-center justify-center shadow-sm">
+            <svg class="w-6 h-6 text-[#001F27]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-heading font-extrabold text-xl tracking-tight text-[#001F27]">Doc<span class="text-[#00696E]">Verify</span></span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-[#E3FDFD] text-[#001F27] border border-[#A6E3E9]">
+                AI Screening Prototype
+              </span>
+            </div>
+            <p class="text-xs text-[#0F2F38] hidden sm:block font-medium">Forensic Decision Support for Document Integrity</p>
+          </div>
+        </div>
+
+        <!-- Scenario Switcher (Direct Interactive Jumper) -->
+        <nav class="hidden md:flex items-center bg-[#E3FDFD] p-1 rounded-xl border border-[#A6E3E9]">
+          <button id="nav-screen-1" onclick="switchScreen('screen-1')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-[#71C9CE] text-[#001F27] shadow-sm flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            1. Intake & Setup
+          </button>
+          <button id="nav-screen-2" onclick="switchScreen('screen-2')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#0F2F38] hover:text-[#001F27] hover:bg-[#CBF1F5] flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            2. Pass (Authentic)
+          </button>
+          <button id="nav-screen-3" onclick="switchScreen('screen-3')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#0F2F38] hover:text-[#001F27] hover:bg-[#CBF1F5] flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            3. Alert (Tampered)
+          </button>
+        </nav>
+
+        <!-- Auxiliary Tools & System Health -->
+        <div class="flex items-center space-x-2.5">
+          <button onclick="toggleModal('modal-benchmarks')" class="text-xs font-medium text-[#0F2F38] hover:text-[#001F27] bg-[#E3FDFD] px-2.5 py-1.5 rounded-lg border border-[#A6E3E9] flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span class="hidden sm:inline">Benchmark</span> Matrix
+          </button>
+          
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="hidden sm:inline">System Ready •</span> Support Active
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ========================================================================= -->
+  <!-- MAIN WORKSPACE CONTAINER                                                  -->
+  <!-- ========================================================================= -->
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+
+
+    <!-- ##################################################################### -->
+    <!-- SCREEN 1: INGESTION, SPECIFICATION & DOCUMENT SETUP                   -->
+    <!-- ##################################################################### -->
+    <div id="screen-1" class="space-y-6">
+      
+      <!-- Top Section Banner -->
+      <div class="bg-[#CBF1F5] rounded-2xl p-5 border border-[#A6E3E9] shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-heading font-bold text-2xl text-[#001F27]">Document Ingestion & Screening Setup</h1>
+            <span class="text-xs px-2 py-0.5 rounded font-mono font-bold bg-[#E3FDFD] text-[#00696E] border border-[#A6E3E9]">ID: AZE-ICAO-TD3</span>
+          </div>
+          <p class="text-sm text-[#0F2F38] mt-1">Configure evidentiary image parameters, regional template alignment, and operational decision thresholds.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-[#E3FDFD] border border-[#A6E3E9] font-mono text-[#001F27]">Native Sensor Inspection</span>
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-[#E3FDFD] border border-[#A6E3E9] font-mono text-[#001F27]">10 Jurisdictions</span>
+        </div>
+      </div>
+
+      <!-- Bento Dual Column Configuration -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Column Left: Evidentiary Ingestion Card (5 Cols) -->
+        <div class="lg:col-span-5 bg-[#FFFFFF] rounded-2xl p-6 border border-[#A6E3E9] shadow-card flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-[#A6E3E9]">
+              <div class="flex items-center gap-2">
+                <div class="p-1.5 rounded-lg bg-[#CBF1F5] text-[#001F27]">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
+                <h2 class="font-heading font-bold text-base text-[#001F27]">Evidentiary Ingestion Payload</h2>
+              </div>
+              <span class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Loaded (Valid)</span>
+            </div>
+
+            <!-- Active Document Item Card -->
+            <div class="mt-4 p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-3">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-lg bg-[#CBF1F5] border border-[#A6E3E9] flex items-center justify-center font-mono font-bold text-xs text-[#001F27]">
+                    JPG
+                  </div>
+                  <div>
+                    <p class="font-mono text-sm font-bold text-[#001F27] truncate max-w-[180px] sm:max-w-[220px]">aze_passport_34.jpg</p>
+                    <p class="text-xs text-[#0F2F38]">1.4 MB • 2167 × 1525 px • RGB (24-bit)</p>
+                  </div>
+                </div>
+                <button onclick="simulateFileClear()" title="Remove file" class="text-xs font-semibold text-rose-700 hover:text-rose-900 bg-[#FFFFFF] px-2.5 py-1 rounded border border-rose-200 hover:bg-rose-50 transition-colors">
+                  Remove
+                </button>
+              </div>
+
+              <!-- Constraint Verification Pills -->
+              <div class="pt-2 border-t border-[#A6E3E9]/60 flex flex-wrap gap-1.5">
+                <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-[#CBF1F5] text-[#001F27] font-medium">
+                  <svg class="w-3 h-3 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Raster Image Verified
+                </span>
+                <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-bold">
+                  <svg class="w-3 h-3 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                  PDF Prohibited
+                </span>
+                <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-[#CBF1F5] text-[#001F27] font-medium">
+                  Size: 1.4 MB / 25 MB Max
+                </span>
+                <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-[#CBF1F5] text-[#001F27] font-medium">
+                  Dims: [50 – 8000 px] Pass
+                </span>
+              </div>
+            </div>
+
+            <!-- Drag & Drop Zone (Secondary / Replace) -->
+            <div class="mt-4 border-2 border-dashed border-[#A6E3E9] rounded-xl p-5 text-center bg-[#F2FBFF] hover:border-[#71C9CE] transition-colors cursor-pointer" onclick="alert('File already loaded in prototype: aze_passport_34.jpg')">
+              <svg class="mx-auto h-8 w-8 text-[#00696E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <p class="mt-1 text-xs font-semibold text-[#001F27]">Drag new document or click to replace</p>
+              <p class="text-[11px] text-[#0F2F38]">Accepted: JPEG, PNG, WEBP, BMP (Strict: No PDFs)</p>
+            </div>
+          </div>
+
+          <!-- Primary Execution CTA Button -->
+          <div class="space-y-2 pt-2">
+            <button onclick="runScreening()" class="w-full py-3.5 px-4 rounded-xl font-heading font-bold text-sm tracking-wide bg-[#71C9CE] hover:bg-[#5ebdc2] text-[#001F27] border-2 border-[#001F27] shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 group">
+              <svg class="w-5 h-5 text-[#001F27] group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Screen Document Authenticity</span>
+            </button>
+            <p class="text-[11px] text-center text-[#0F2F38]">Probabilistic multi-modal fusion inference executed locally on CPU/CUDA.</p>
+          </div>
+        </div>
+
+        <!-- Column Right: Screening Configuration Card (7 Cols) -->
+        <div class="lg:col-span-7 bg-[#FFFFFF] rounded-2xl p-6 border border-[#A6E3E9] shadow-card space-y-6">
+          <div class="flex items-center justify-between pb-3 border-b border-[#A6E3E9]">
+            <div class="flex items-center gap-2">
+              <div class="p-1.5 rounded-lg bg-[#CBF1F5] text-[#001F27]">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </div>
+              <h2 class="font-heading font-bold text-base text-[#001F27]">Screening Parameters & Policy</h2>
+            </div>
+            <span class="text-xs text-[#0F2F38] font-medium">Policy Engine v8.4</span>
+          </div>
+
+          <!-- Parameter 1: Template Matching Mode -->
+          <div class="space-y-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#0F2F38]">1. Document Specification Mode</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="flex items-start p-3.5 rounded-xl border border-[#001F27] bg-[#CBF1F5] cursor-pointer shadow-subtle">
+                <input type="radio" name="tpl_mode" value="auto" checked onchange="toggleManualTpl(false)" class="mt-0.5 text-[#00696E] focus:ring-[#001F27]">
+                <div class="ml-3">
+                  <span class="block text-xs font-bold text-[#001F27]">Automatic (AI Matcher)</span>
+                  <span class="block text-[11px] text-[#0F2F38] mt-0.5">Identifies aspect ratio & geometry against 10 canonical templates.</span>
+                </div>
+              </label>
+
+              <label class="flex items-start p-3.5 rounded-xl border border-[#A6E3E9] bg-[#E3FDFD] hover:bg-[#CBF1F5] cursor-pointer transition-colors">
+                <input type="radio" name="tpl_mode" value="manual" onchange="toggleManualTpl(true)" class="mt-0.5 text-[#00696E] focus:ring-[#001F27]">
+                <div class="ml-3">
+                  <span class="block text-xs font-bold text-[#001F27]">Manual Override</span>
+                  <span class="block text-[11px] text-[#0F2F38] mt-0.5">Enforce a known jurisdiction prior when geometry is cropped or skewed.</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Jurisdictional Selector (Active when Manual, disabled with hint when Auto) -->
+            <div id="manual-tpl-container" class="mt-2">
+              <label class="block text-[11px] font-semibold text-[#0F2F38] mb-1">Target Regional Specification (10 Verified Jurisdictions):</label>
+              <select id="jurisdiction-select" class="w-full text-xs font-semibold py-2 px-3 rounded-lg border border-[#A6E3E9] bg-[#FFFFFF] text-[#001F27] focus:border-[#001F27] focus:ring-0">
+                <option value="aze_passport" selected>Azerbaijan — International Passport (ICAO Doc 9303, TD3)</option>
+                <option value="alb_id">Albania — National Identity Card (TD1)</option>
+                <option value="esp_id">Spain — National Identity Card (DNI)</option>
+                <option value="est_id">Estonia — National Identity Card</option>
+                <option value="fin_id">Finland — National Identity Card</option>
+                <option value="grc_passport">Greece — International Passport</option>
+                <option value="lva_passport">Latvia — International Passport</option>
+                <option value="rus_internalpassport">Russia — Internal / Foreign Passport</option>
+                <option value="srb_passport">Serbia — International Passport</option>
+                <option value="svk_id">Slovakia — National Identity Card</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Parameter 2: Verification Risk Policies -->
+          <div class="space-y-3 pt-2 border-t border-[#A6E3E9]">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-[#0F2F38]">2. Operational Decision Risk Policy</label>
+              <span class="text-[11px] text-[#00696E] font-bold">Youden's J Boundary</span>
+            </div>
+
+            <div class="space-y-2">
+              <!-- Policy 1: Balanced (Default) -->
+              <label class="flex items-start p-3 rounded-xl border border-[#001F27] bg-[#CBF1F5] cursor-pointer">
+                <input type="radio" name="risk_policy" value="balanced" checked class="mt-0.5 text-[#00696E] focus:ring-[#001F27]">
+                <div class="ml-3 flex-grow">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#001F27]">Balanced Risk Policy (Default)</span>
+                    <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#E3FDFD] text-[#001F27] border border-[#A6E3E9]">τ = 0.7200</span>
+                  </div>
+                  <p class="text-[11px] text-[#0F2F38] mt-0.5">Optimized statistical tradeoff between fraud capture and false rejection rates based on empirical validation.</p>
+                </div>
+              </label>
+
+              <!-- Policy 2: Conservative -->
+              <label class="flex items-start p-3 rounded-xl border border-[#A6E3E9] bg-[#E3FDFD] hover:bg-[#CBF1F5] cursor-pointer transition-colors">
+                <input type="radio" name="risk_policy" value="conservative" class="mt-0.5 text-[#00696E] focus:ring-[#001F27]">
+                <div class="ml-3 flex-grow">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#001F27]">Conservative Screening (High-Recall)</span>
+                    <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#CBF1F5] text-[#001F27] border border-[#A6E3E9]">τ = 0.5000</span>
+                  </div>
+                  <p class="text-[11px] text-[#0F2F38] mt-0.5">Lower threshold flags more documents for secondary compliance inspection to minimize Type-II errors (missed forgeries).</p>
+                </div>
+              </label>
+
+              <!-- Policy 3: High-Specificity -->
+              <label class="flex items-start p-3 rounded-xl border border-[#A6E3E9] bg-[#E3FDFD] hover:bg-[#CBF1F5] cursor-pointer transition-colors">
+                <input type="radio" name="risk_policy" value="strict" class="mt-0.5 text-[#00696E] focus:ring-[#001F27]">
+                <div class="ml-3 flex-grow">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#001F27]">High-Specificity Policy (Low False Alarms)</span>
+                    <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[#CBF1F5] text-[#001F27] border border-[#A6E3E9]">τ = 0.8000</span>
+                  </div>
+                  <p class="text-[11px] text-[#0F2F38] mt-0.5">Reduces human queue volume; triggers strictly on high-confidence anomalies to prevent unnecessary customer friction.</p>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Ingested Document Preview Viewport (High-Fidelity Azerbaijan Passport SVG) -->
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#A6E3E9] shadow-card overflow-hidden">
+        <!-- Viewport Toolbar -->
+        <div class="px-5 py-3 bg-[#CBF1F5] border-b border-[#A6E3E9] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="font-heading font-bold text-xs uppercase tracking-wider text-[#001F27]">Ingested Document Viewport</span>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-[#E3FDFD] text-[#001F27] border border-[#A6E3E9]">Aspect: 1.42:1 (Preserved)</span>
+          </div>
+
+          <!-- Interactive Viewport Controls -->
+          <div class="flex items-center space-x-2">
+            <button onclick="zoomCanvas(1.1)" class="p-1.5 rounded-lg bg-[#E3FDFD] hover:bg-[#71C9CE] text-[#001F27] border border-[#A6E3E9] transition-colors" title="Zoom In">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </button>
+            <button onclick="zoomCanvas(0.9)" class="p-1.5 rounded-lg bg-[#E3FDFD] hover:bg-[#71C9CE] text-[#001F27] border border-[#A6E3E9] transition-colors" title="Zoom Out">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </button>
+            <button onclick="rotateCanvas()" class="p-1.5 rounded-lg bg-[#E3FDFD] hover:bg-[#71C9CE] text-[#001F27] border border-[#A6E3E9] transition-colors" title="Rotate 90°">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            </button>
+            <button id="btn-reticle-toggle" onclick="toggleReticle()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#E3FDFD] hover:bg-[#71C9CE] text-[#001F27] border border-[#A6E3E9] transition-colors flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+              <span>Reticle Grid</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Frame -->
+        <div class="p-6 flex items-center justify-center bg-[#E3FDFD]/50 overflow-auto min-h-[460px]">
+          <div id="passport-canvas-wrapper" class="relative transition-transform duration-200 shadow-elevated rounded-xl overflow-hidden border-2 border-[#001F27]/20 max-w-full">
+            
+            <!-- Reticle Coordinate Grid Overlay -->
+            <div id="reticle-overlay" class="absolute inset-0 reticle-grid pointer-events-none z-20 opacity-0 transition-opacity duration-200">
+              <div class="absolute top-2 left-2 font-mono text-[9px] bg-[#001F27] text-white px-1.5 py-0.5 rounded">ORIGIN (0,0)</div>
+              <div class="absolute bottom-2 right-2 font-mono text-[9px] bg-[#001F27] text-white px-1.5 py-0.5 rounded">(2167, 1525)</div>
+            </div>
+
+            <!-- Face Detection Biometric Reticle -->
+            <div class="absolute top-[82px] left-[32px] w-[140px] h-[190px] border-2 border-dashed border-[#00696E] rounded-lg z-20 pointer-events-none">
+              <div class="absolute -top-5 left-0 bg-[#00696E] text-white text-[9px] font-mono px-1.5 py-0.5 rounded">ROI 01: Photo Conf 99.4%</div>
+            </div>
+
+            <!-- SVG Synthetic Document: Azerbaijan Passport (ICAO Doc 9303 TD3) -->
+            <svg id="svg-doc" width="760" height="520" viewBox="0 0 760 520" class="w-full h-auto block select-none bg-[#fbfdf9]" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <!-- Guilloche fine pattern -->
+                <pattern id="guilloche" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M0 15 Q 7.5 0, 15 15 T 30 15" fill="none" stroke="#71C9CE" stroke-width="0.5" opacity="0.3"/>
+                  <path d="M0 15 Q 7.5 30, 15 15 T 30 15" fill="none" stroke="#A6E3E9" stroke-width="0.5" opacity="0.35"/>
+                  <circle cx="15" cy="15" r="10" fill="none" stroke="#C8E8F3" stroke-width="0.4" opacity="0.4"/>
+                </pattern>
+                
+                <!-- Security micro-wave -->
+                <linearGradient id="passportSecurityGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#E3FDFD"/>
+                  <stop offset="50%" stop-color="#CBF1F5"/>
+                  <stop offset="100%" stop-color="#E3FDFD"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Document Background & Security Substrate -->
+              <rect width="760" height="520" fill="url(#passportSecurityGrad)"/>
+              <rect width="760" height="520" fill="url(#guilloche)"/>
+
+              <!-- Outer Micro-Border -->
+              <rect x="12" y="12" width="736" height="496" rx="8" fill="none" stroke="#0F2F38" stroke-width="1.2" stroke-dasharray="6,2"/>
+
+              <!-- Header Bar -->
+              <g transform="translate(32, 28)">
+                <text x="250" y="22" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="16" fill="#001F27" letter-spacing="1">AZƏRBAYCAN RESPUBLİKASI / REPUBLIC OF AZERBAIJAN</text>
+                <text x="250" y="40" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="14" fill="#0F2F38" letter-spacing="2">PASPORT / PASSPORT</text>
+
+                <!-- Document Spec Type -->
+                <text x="590" y="20" font-family="'JetBrains Mono', monospace" font-size="10" fill="#0F2F38">TYPE / NÖVÜ: <tspan font-weight="bold" fill="#001F27">P</tspan></text>
+                <text x="590" y="34" font-family="'JetBrains Mono', monospace" font-size="10" fill="#0F2F38">CODE: <tspan font-weight="bold" fill="#001F27">AZE</tspan></text>
+                <text x="590" y="48" font-family="'JetBrains Mono', monospace" font-size="10" fill="#0F2F38">PASSPORT NO: <tspan font-weight="bold" fill="#BA1A1A">C12345678</tspan></text>
+
+                <!-- Azerbaijan State Emblem Silhouette -->
+                <circle cx="210" cy="24" r="18" fill="none" stroke="#00696E" stroke-width="1.2"/>
+                <path d="M 210 10 L 213 18 L 221 21 L 214 26 L 216 34 L 210 29 L 204 34 L 206 26 L 199 21 L 207 18 Z" fill="#71C9CE" opacity="0.75"/>
+              </g>
+
+              <!-- Photo Box (Biometric Portrait) -->
+              <g transform="translate(32, 90)">
+                <rect x="0" y="0" width="140" height="180" rx="4" fill="#E6F4F1" stroke="#001F27" stroke-width="1.5"/>
+                <!-- Stylized Face Vector -->
+                <circle cx="70" cy="65" r="34" fill="#A6E3E9"/>
+                <path d="M 30 160 C 30 115, 110 115, 110 160 Z" fill="#71C9CE"/>
+                <circle cx="60" cy="60" r="4" fill="#001F27"/>
+                <circle cx="80" cy="60" r="4" fill="#001F27"/>
+                <path d="M 64 78 Q 70 82, 76 78" stroke="#001F27" stroke-width="2" fill="none"/>
+                <!-- Optical Ghost Seal -->
+                <circle cx="115" cy="155" r="22" fill="none" stroke="#00696E" stroke-width="1" stroke-dasharray="2,2"/>
+                <text x="100" y="159" font-family="'Space Grotesk'" font-size="8" fill="#00696E" font-weight="bold">AZE</text>
+              </g>
+
+              <!-- Biometric Chip Symbol -->
+              <g transform="translate(85, 280)">
+                <rect x="0" y="0" width="34" height="22" rx="3" fill="none" stroke="#001F27" stroke-width="1.5"/>
+                <circle cx="17" cy="11" r="5" fill="#71C9CE" stroke="#001F27" stroke-width="1.2"/>
+                <line x1="0" y1="11" x2="12" y2="11" stroke="#001F27" stroke-width="1.5"/>
+                <line x1="22" y1="11" x2="34" y2="11" stroke="#001F27" stroke-width="1.5"/>
+              </g>
+
+              <!-- Data Fields Grid -->
+              <g transform="translate(195, 96)" font-family="'Inter', sans-serif">
+                <!-- Surname -->
+                <text x="0" y="14" font-size="9" font-weight="600" fill="#0F2F38">1. SOYADI / SURNAME</text>
+                <text x="0" y="32" font-family="'Space Grotesk', sans-serif" font-size="15" font-weight="700" fill="#001F27" letter-spacing="0.5">ALIYEV</text>
+
+                <!-- Given Names -->
+                <text x="0" y="56" font-size="9" font-weight="600" fill="#0F2F38">2. ADI / GIVEN NAMES</text>
+                <text x="0" y="74" font-family="'Space Grotesk', sans-serif" font-size="15" font-weight="700" fill="#001F27" letter-spacing="0.5">MURAD</text>
+
+                <!-- Nationality & Personal No -->
+                <text x="0" y="98" font-size="9" font-weight="600" fill="#0F2F38">3. VƏTƏNDAŞLIĞI / NATIONALITY</text>
+                <text x="0" y="114" font-family="'Space Grotesk', sans-serif" font-size="13" font-weight="700" fill="#001F27">AZƏRBAYCAN / AZE</text>
+
+                <text x="240" y="98" font-size="9" font-weight="600" fill="#0F2F38">4. FƏRDİ İD. / PERSONAL NO.</text>
+                <text x="240" y="114" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" fill="#001F27">1ABCDE2</text>
+
+                <!-- Date of Birth & Sex -->
+                <text x="0" y="138" font-size="9" font-weight="600" fill="#0F2F38">5. DOĞULDUĞU TARİX / DATE OF BIRTH</text>
+                <text x="0" y="154" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" fill="#001F27">14 MAY / MAY 1988</text>
+
+                <text x="240" y="138" font-size="9" font-weight="600" fill="#0F2F38">6. CİNSİ / SEX</text>
+                <text x="240" y="154" font-family="'Space Grotesk', sans-serif" font-size="13" font-weight="700" fill="#001F27">K / M</text>
+
+                <text x="340" y="138" font-size="9" font-weight="600" fill="#0F2F38">7. YERİ / PLACE OF BIRTH</text>
+                <text x="340" y="154" font-family="'Space Grotesk', sans-serif" font-size="13" font-weight="700" fill="#001F27">BAKI / BAKU</text>
+
+                <!-- Issue & Expiry -->
+                <text x="0" y="178" font-size="9" font-weight="600" fill="#0F2F38">8. VERİLMƏ TARİXİ / DATE OF ISSUE</text>
+                <text x="0" y="194" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" fill="#001F27">20 JUN / IYN 2021</text>
+
+                <text x="240" y="178" font-size="9" font-weight="600" fill="#0F2F38">9. BİTMƏ TARİXİ / DATE OF EXPIRY</text>
+                <text x="240" y="194" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" fill="#001F27">20 JUN / IYN 2031</text>
+
+                <!-- Issuing Authority -->
+                <text x="0" y="218" font-size="9" font-weight="600" fill="#0F2F38">10. VERƏN ORQAN / AUTHORITY</text>
+                <text x="0" y="234" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="700" fill="#001F27">DİN / MIA AZERBAIJAN</text>
+
+                <!-- Signature Simulation -->
+                <path d="M 280 232 Q 310 215, 340 235 T 390 225 T 430 230" fill="none" stroke="#001F27" stroke-width="1.8"/>
+              </g>
+
+              <!-- ICAO 9303 Compliant 2-Line MRZ Section -->
+              <g transform="translate(32, 420)">
+                <rect x="-12" y="-14" width="720" height="90" fill="#FFFFFF" opacity="0.9" rx="4" stroke="#A6E3E9" stroke-width="1"/>
+                <text x="10" y="24" font-family="'JetBrains Mono', monospace" font-size="18" font-weight="700" fill="#001F27" letter-spacing="4">P&lt;AZEALIYEV&lt;&lt;MURAD&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>
+                <text x="10" y="56" font-family="'JetBrains Mono', monospace" font-size="18" font-weight="700" fill="#001F27" letter-spacing="4">C12345678&lt;5AZE8805148M3106201&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;02</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Technical Research Benchmark Section -->
+      <div class="bg-[#CBF1F5] rounded-2xl border border-[#A6E3E9] shadow-card overflow-hidden">
+        <button onclick="toggleAccordion('benchmarks-accordion')" class="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#A6E3E9]/30 transition-colors">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-[#00696E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span class="font-heading font-bold text-sm text-[#001F27]">Definitive Empirical Research Benchmarks (N=320 Disjoint Frozen Test Set)</span>
+          </div>
+          <span id="bench-arrow" class="text-xs font-mono font-bold text-[#0F2F38]">▼ Click to Expand</span>
+        </button>
+
+        <div id="benchmarks-accordion" class="hidden px-6 pb-6 pt-2 border-t border-[#A6E3E9]/60">
+          <p class="text-xs text-[#0F2F38] mb-4">
+            Evaluated strictly across an identity-disjoint, out-of-distribution frozen benchmark split (<span class="font-mono font-bold">N=320: 151 Real, 169 Fake across 139 clusters</span>). Provided for scientific context only.
+          </p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#A6E3E9]">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F2F38]">Fusion Accuracy</span>
+              <p class="font-mono font-extrabold text-xl text-[#001F27] mt-1">91.88% <span class="text-xs font-normal text-[#0F2F38]">(±0.8%)</span></p>
+              <div class="w-full bg-[#E3FDFD] h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-[#00696E] h-1.5 rounded-full" style="width: 91.88%"></div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#A6E3E9]">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F2F38]">Precision</span>
+              <p class="font-mono font-extrabold text-xl text-[#001F27] mt-1">95.54%</p>
+              <div class="w-full bg-[#E3FDFD] h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-[#00696E] h-1.5 rounded-full" style="width: 95.54%"></div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#A6E3E9]">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F2F38]">Recall (Tamper Capture)</span>
+              <p class="font-mono font-extrabold text-xl text-[#001F27] mt-1">88.76%</p>
+              <div class="w-full bg-[#E3FDFD] h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-[#00696E] h-1.5 rounded-full" style="width: 88.76%"></div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#A6E3E9]">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F2F38]">ROC-AUC Metric</span>
+              <p class="font-mono font-extrabold text-xl text-[#001F27] mt-1">0.9780</p>
+              <div class="w-full bg-[#E3FDFD] h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-[#00696E] h-1.5 rounded-full" style="width: 97.8%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ##################################################################### -->
+    <!-- SCREEN 2: RESULTS & EVIDENCE INSPECTOR (LOW SUSPICION BASELINE)       -->
+    <!-- ##################################################################### -->
+    <div id="screen-2" class="hidden space-y-6">
+
+      <!-- Metadata & Telemetry Ribbon -->
+      <div class="bg-[#CBF1F5] rounded-xl px-5 py-3 border border-[#A6E3E9] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-4 flex-wrap font-mono">
+          <div><span class="text-[#0F2F38]">INGEST ID:</span> <span class="font-bold text-[#001F27]">SEC-AZ-2024-88419</span></div>
+          <div class="hidden sm:block text-[#A6E3E9]">|</div>
+          <div><span class="text-[#0F2F38]">PIPELINE:</span> <span class="font-semibold text-[#001F27]">Dual EfficientNet-B0 + EasyOCR + ELA</span></div>
+          <div class="hidden sm:block text-[#A6E3E9]">|</div>
+          <div><span class="text-[#0F2F38]">TIMESTAMP:</span> <span class="text-[#001F27]">2024-11-16 14:22:08 UTC</span></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchScreen('screen-1')" class="px-2.5 py-1 rounded bg-[#E3FDFD] hover:bg-[#FFFFFF] border border-[#A6E3E9] font-semibold text-[#001F27] transition-colors">
+            Modify Settings
+          </button>
+          <button onclick="switchScreen('screen-3')" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 border border-rose-300 font-semibold text-rose-800 transition-colors flex items-center gap-1">
+            <span>Simulate Anomaly Flag</span> &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Executive Screening Assessment Banner: Low Suspicion / Authentic Baseline -->
+      <div class="rounded-2xl p-6 bg-emerald-50 border-2 border-emerald-500 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+        <div class="absolute left-0 top-0 bottom-0 w-2 bg-emerald-600"></div>
+        <div class="flex items-start gap-4">
+          <div class="p-3 bg-emerald-100 rounded-xl text-emerald-800 flex-shrink-0 mt-1">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-extrabold uppercase tracking-wide bg-emerald-200 text-emerald-900 border border-emerald-400">
+              SCREENING PASS: LOW SUSPICION
+            </div>
+            <h2 class="font-heading font-extrabold text-2xl text-emerald-950 mt-1.5">Consistent with Authentic Baseline</h2>
+            <p class="text-sm text-emerald-900 max-w-2xl mt-1 leading-relaxed">
+              The neural screening pipeline synthesized natural sensor noise, consistent typography, and authentic macro texture across all canonical identity fields. No localized tampering anomalies detected.
+            </p>
+          </div>
+        </div>
+
+        <!-- Telemetry Scorecard (Calibrated Probability vs Risk Index) -->
+        <div class="flex md:flex-col items-center md:items-end justify-between border-t md:border-t-0 md:border-l border-emerald-300 pt-3 md:pt-0 md:pl-8 flex-shrink-0">
+          <div class="text-left md:text-right">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900">Calibrated Probability</span>
+            <p class="font-mono font-extrabold text-3xl text-emerald-800 leading-none mt-1">0.0%</p>
+          </div>
+          <div class="text-right mt-0 md:mt-3">
+            <span class="inline-block text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300">
+              Risk Index: 2.7 / 100
+            </span>
+            <span class="block text-[11px] text-emerald-700 mt-0.5">Threshold: 72.0% (Balanced)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Column Key Analytical Signals Bento Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        
+        <!-- Signal 1: Document Type -->
+        <div class="bg-[#FFFFFF] p-4 rounded-xl border border-[#A6E3E9] shadow-subtle flex flex-col justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F2F38]">Document Specification</span>
+          <div class="my-2">
+            <p class="font-heading font-bold text-sm text-[#001F27]">Azerbaijan Passport</p>
+            <p class="text-xs text-[#00696E] font-medium">ICAO Doc 9303, TD3</p>
+          </div>
+          <span class="text-[11px] font-mono text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded w-fit border border-emerald-200">Layout Match: 99.8%</span>
+        </div>
+
+        <!-- Signal 2: Visual Analysis -->
+        <div class="bg-[#FFFFFF] p-4 rounded-xl border border-[#A6E3E9] shadow-subtle flex flex-col justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F2F38]">Visual Analysis (CNN)</span>
+          <div class="my-2">
+            <p class="font-mono font-bold text-lg text-[#001F27]">27.8%</p>
+            <p class="text-xs text-[#0F2F38]">Macro Visual Texture</p>
+          </div>
+          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded w-fit border border-emerald-200">Low Texture Concern</span>
+        </div>
+
+        <!-- Signal 3: Field Inspection -->
+        <div class="bg-[#FFFFFF] p-4 rounded-xl border border-[#A6E3E9] shadow-subtle flex flex-col justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F2F38]">Field Inspection</span>
+          <div class="my-2">
+            <p class="font-mono font-bold text-lg text-[#001F27]">2.1%</p>
+            <p class="text-xs text-[#0F2F38]">12 Native-Scale Crops</p>
+          </div>
+          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded w-fit border border-emerald-200">Patches Consistent</span>
+        </div>
+
+        <!-- Signal 4: Text & Typography -->
+        <div class="bg-[#FFFFFF] p-4 rounded-xl border border-[#A6E3E9] shadow-subtle flex flex-col justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F2F38]">Text & Typography</span>
+          <div class="my-2">
+            <p class="font-mono font-bold text-lg text-[#001F27]">62.7%</p>
+            <p class="text-xs text-[#0F2F38]">EasyOCR Field Extraction</p>
+          </div>
+          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded w-fit border border-emerald-200">Valid Syntax Baseline</span>
+        </div>
+
+        <!-- Signal 5: Forensic Cues -->
+        <div class="bg-[#FFFFFF] p-4 rounded-xl border border-[#A6E3E9] shadow-subtle flex flex-col justify-between col-span-2 sm:col-span-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F2F38]">Forensic Cues</span>
+          <div class="my-2">
+            <p class="font-heading font-bold text-sm text-[#001F27]">Consistent Cues</p>
+            <p class="text-xs text-[#0F2F38]">ELA & Sensor Noise</p>
+          </div>
+          <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded w-fit border border-emerald-200">0 Splice Signatures</span>
+        </div>
+
+      </div>
+
+      <!-- Interactive Evidence Explorer Tabs -->
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#A6E3E9] shadow-card overflow-hidden">
+        
+        <!-- Tab Navigation Bar -->
+        <div class="flex overflow-x-auto border-b border-[#A6E3E9] bg-[#CBF1F5] px-4 pt-2 gap-1">
+          <button id="tab-btn-gradcam" onclick="switchEvidenceTab('tab-gradcam')" class="px-4 py-2.5 rounded-t-lg text-xs font-bold text-[#001F27] bg-[#FFFFFF] border-t-2 border-[#00696E] flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+            Visual Attribution (Grad-CAM)
+          </button>
+          <button id="tab-btn-patches" onclick="switchEvidenceTab('tab-patches')" class="px-4 py-2.5 rounded-t-lg text-xs font-semibold text-[#0F2F38] hover:text-[#001F27] hover:bg-[#E3FDFD] flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Field-Level Inspection
+          </button>
+          <button id="tab-btn-ocr" onclick="switchEvidenceTab('tab-ocr')" class="px-4 py-2.5 rounded-t-lg text-xs font-semibold text-[#0F2F38] hover:text-[#001F27] hover:bg-[#E3FDFD] flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+            Text & Typography Integrity
+          </button>
+          <button id="tab-btn-fusion" onclick="switchEvidenceTab('tab-fusion')" class="px-4 py-2.5 rounded-t-lg text-xs font-semibold text-[#0F2F38] hover:text-[#001F27] hover:bg-[#E3FDFD] flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="m6 21 12-12"/></svg>
+            Multimodal Evidence Fusion
+          </button>
+          <button id="tab-btn-export" onclick="switchEvidenceTab('tab-export')" class="px-4 py-2.5 rounded-t-lg text-xs font-semibold text-[#0F2F38] hover:text-[#001F27] hover:bg-[#E3FDFD] flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Screening Report Export
+          </button>
+        </div>
+
+        <!-- Tab 1: Visual Attribution (Grad-CAM) -->
+        <div id="tab-gradcam" class="p-6 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#E3FDFD] p-4 rounded-xl border border-[#A6E3E9]">
+            <div>
+              <h3 class="font-heading font-bold text-sm text-[#001F27]">Dual Synchronized Saliency Viewport</h3>
+              <p class="text-xs text-[#0F2F38]">Grad-CAM attention backprojected onto native high-resolution scan. Smooth alpha control enables forensic layer peeling.</p>
+            </div>
+
+            <!-- Heatmap Opacity Controls -->
+            <div class="flex items-center gap-4 bg-[#FFFFFF] px-4 py-2 rounded-xl border border-[#A6E3E9]">
+              <label for="heatmap-slider" class="text-xs font-bold text-[#001F27] whitespace-nowrap">Overlay Alpha:</label>
+              <input id="heatmap-slider" type="range" min="0" max="100" value="55" oninput="updateHeatmapOpacity(this.value)" class="w-28 sm:w-36 accent-[#71C9CE] cursor-pointer">
+              <span id="slider-val" class="font-mono text-xs font-bold text-[#00696E] w-10">55%</span>
+            </div>
+          </div>
+
+          <!-- Dual Synchronized Saliency Display -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Left: Original Ingested Scan -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#0F2F38]">1. Original Ingested Scan (RGB)</span>
+                <span class="text-[11px] font-mono text-[#0F2F38]">Resolution: 2167×1525 px</span>
+              </div>
+              <div class="relative rounded-xl overflow-hidden border border-[#A6E3E9] shadow-subtle bg-[#CBF1F5]/30 p-2">
+                <div class="aspect-[1.42/1] rounded-lg overflow-hidden flex items-center justify-center bg-white">
+                  <!-- Simplified Miniature View -->
+                  <div class="w-full h-full p-4 flex flex-col justify-between guilloche-bg border border-[#A6E3E9]">
+                    <div class="flex justify-between items-start">
+                      <div class="flex gap-2 items-center">
+                        <div class="w-8 h-8 rounded-full bg-[#71C9CE]/60 flex items-center justify-center text-[8px] font-bold">AZ</div>
+                        <div>
+                          <div class="font-bold text-[11px]">AZƏRBAYCAN RESPUBLİKASI</div>
+                          <div class="text-[9px] text-[#0F2F38]">PASPORT / PASSPORT</div>
+                        </div>
+                      </div>
+                      <div class="font-mono text-[9px] text-right font-bold">C12345678</div>
+                    </div>
+                    <div class="flex gap-4 items-center my-3">
+                      <div class="w-16 h-20 bg-[#A6E3E9] rounded border border-[#001F27] flex items-center justify-center text-xs">Photo</div>
+                      <div class="space-y-1 font-mono text-[10px]">
+                        <div>ALIYEV, MURAD</div>
+                        <div>DOB: 14 MAY 1988 • M</div>
+                        <div>NATIONALITY: AZE</div>
+                      </div>
+                    </div>
+                    <div class="font-mono text-[9px] bg-white/80 p-1.5 rounded tracking-widest text-center border border-[#A6E3E9]">
+                      P&lt;AZEALIYEV&lt;&lt;MURAD&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Grad-CAM Spectral Attention Overlay -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#00696E]">2. Grad-CAM Neural Attention Map</span>
+                <span class="text-[11px] font-mono text-emerald-700 font-semibold bg-emerald-50 px-2 rounded">Baseline Uniform</span>
+              </div>
+              <div class="relative rounded-xl overflow-hidden border border-[#A6E3E9] shadow-subtle bg-[#CBF1F5]/30 p-2">
+                <div class="aspect-[1.42/1] rounded-lg overflow-hidden relative flex items-center justify-center bg-white">
+                  <!-- Base Scan Underneath -->
+                  <div class="w-full h-full p-4 flex flex-col justify-between guilloche-bg border border-[#A6E3E9]">
+                    <div class="flex justify-between items-start">
+                      <div class="flex gap-2 items-center">
+                        <div class="w-8 h-8 rounded-full bg-[#71C9CE]/60 flex items-center justify-center text-[8px] font-bold">AZ</div>
+                        <div>
+                          <div class="font-bold text-[11px]">AZƏRBAYCAN RESPUBLİKASI</div>
+                          <div class="text-[9px] text-[#0F2F38]">PASPORT / PASSPORT</div>
+                        </div>
+                      </div>
+                      <div class="font-mono text-[9px] text-right font-bold">C12345678</div>
+                    </div>
+                    <div class="flex gap-4 items-center my-3">
+                      <div class="w-16 h-20 bg-[#A6E3E9] rounded border border-[#001F27] flex items-center justify-center text-xs">Photo</div>
+                      <div class="space-y-1 font-mono text-[10px]">
+                        <div>ALIYEV, MURAD</div>
+                        <div>DOB: 14 MAY 1988 • M</div>
+                        <div>NATIONALITY: AZE</div>
+                      </div>
+                    </div>
+                    <div class="font-mono text-[9px] bg-white/80 p-1.5 rounded tracking-widest text-center border border-[#A6E3E9]">
+                      P&lt;AZEALIYEV&lt;&lt;MURAD&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+                    </div>
+                  </div>
+
+                  <!-- Dynamic Heatmap Overlay Layer -->
+                  <div id="heatmap-overlay-elm" class="heatmap-layer absolute inset-0 pointer-events-none opacity-55" style="background: radial-gradient(circle at 75% 75%, rgba(0, 105, 110, 0.6) 0%, transparent 60%), radial-gradient(circle at 20% 40%, rgba(113, 201, 206, 0.5) 0%, transparent 50%);">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 2: Field-Level Inspection -->
+        <div id="tab-patches" class="hidden p-6 space-y-4">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-[#001F27]">Dedicated Native-Scale Patch Classification</h3>
+            <p class="text-xs text-[#0F2F38]">Evaluates 2.5× window micro-crops at sensor resolution without downsampling loss.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <!-- Patch 1: Photo Edge -->
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-[#001F27]">Photo Boundary Edge</span>
+                <span class="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">1.8% Risk</span>
+              </div>
+              <div class="h-24 bg-[#FFFFFF] rounded border border-[#A6E3E9] flex items-center justify-center p-2 font-mono text-xs text-[#0F2F38]">
+                [Photo-Substrate Interface]
+              </div>
+              <p class="text-[11px] text-[#0F2F38]">Residual pixel gradient continuous across paper fiber boundary.</p>
+            </div>
+
+            <!-- Patch 2: ICAO Chevrons -->
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-[#001F27]">MRZ Optical Chevrons</span>
+                <span class="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">0.9% Risk</span>
+              </div>
+              <div class="h-24 bg-[#FFFFFF] rounded border border-[#A6E3E9] flex items-center justify-center p-2 font-mono text-sm tracking-widest text-[#001F27]">
+                &lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+              </div>
+              <p class="text-[11px] text-[#0F2F38]">Sharp OCR-B glyph ink edges; no raster halo or inpainting noise.</p>
+            </div>
+
+            <!-- Patch 3: Coat of Arms -->
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-[#001F27]">National Coat of Arms</span>
+                <span class="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">2.4% Risk</span>
+              </div>
+              <div class="h-24 bg-[#FFFFFF] rounded border border-[#A6E3E9] flex items-center justify-center p-2 font-mono text-xs text-[#0F2F38]">
+                [Guilloche Flame Emblem]
+              </div>
+              <p class="text-[11px] text-[#0F2F38]">Intaglio print relief simulation conforms to canonical vector spec.</p>
+            </div>
+
+            <!-- Patch 4: Date Stamp -->
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-[#001F27]">Date of Issue Micro-Text</span>
+                <span class="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">3.1% Risk</span>
+              </div>
+              <div class="h-24 bg-[#FFFFFF] rounded border border-[#A6E3E9] flex items-center justify-center p-2 font-mono text-xs text-[#001F27]">
+                20 JUN 2021
+              </div>
+              <p class="text-[11px] text-[#0F2F38]">Character baseline alignment exact; font metrics match TD3 spec.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 3: Text & Typography Integrity -->
+        <div id="tab-ocr" class="hidden p-6 space-y-4">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-[#001F27]">Field-by-Field Syntactic Checksum Verification</h3>
+            <p class="text-xs text-[#0F2F38]">Optical character recognition output cross-validated against canonical regex rules and ICAO 9303 checksum algorithms.</p>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-[#A6E3E9]">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#CBF1F5] font-bold text-[#001F27] border-b border-[#A6E3E9]">
+                <tr>
+                  <th class="p-3">Field Name</th>
+                  <th class="p-3">Expected Format</th>
+                  <th class="p-3">Extracted Content</th>
+                  <th class="p-3">OCR Conf</th>
+                  <th class="p-3">Checksum Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#A6E3E9]/60 font-mono">
+                <tr class="hover:bg-[#E3FDFD]/50">
+                  <td class="p-3 font-bold font-sans">Document Number</td>
+                  <td class="p-3 text-[#0F2F38]">Regex [A-Z][0-9]{8}</td>
+                  <td class="p-3 font-bold text-[#001F27]">C12345678</td>
+                  <td class="p-3 text-emerald-700 font-bold">98.2%</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Checksum 7-3-1 Valid</span></td>
+                </tr>
+                <tr class="hover:bg-[#E3FDFD]/50">
+                  <td class="p-3 font-bold font-sans">Surname</td>
+                  <td class="p-3 text-[#0F2F38]">Alpha [A-Z]+</td>
+                  <td class="p-3 font-bold text-[#001F27]">ALIYEV</td>
+                  <td class="p-3 text-emerald-700 font-bold">99.1%</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Matched Specification</span></td>
+                </tr>
+                <tr class="hover:bg-[#E3FDFD]/50">
+                  <td class="p-3 font-bold font-sans">Given Names</td>
+                  <td class="p-3 text-[#0F2F38]">Alpha [A-Z]+</td>
+                  <td class="p-3 font-bold text-[#001F27]">MURAD</td>
+                  <td class="p-3 text-emerald-700 font-bold">96.8%</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Matched Specification</span></td>
+                </tr>
+                <tr class="hover:bg-[#E3FDFD]/50">
+                  <td class="p-3 font-bold font-sans">Date of Birth</td>
+                  <td class="p-3 text-[#0F2F38]">Date YYMMDD</td>
+                  <td class="p-3 font-bold text-[#001F27]">14 MAY 1988 (880514)</td>
+                  <td class="p-3 text-emerald-700 font-bold">94.5%</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Check Digit '8' Pass</span></td>
+                </tr>
+                <tr class="hover:bg-[#E3FDFD]/50">
+                  <td class="p-3 font-bold font-sans">Date of Expiry</td>
+                  <td class="p-3 text-[#0F2F38]">Date YYMMDD</td>
+                  <td class="p-3 font-bold text-[#001F27]">20 JUN 2031 (310620)</td>
+                  <td class="p-3 text-emerald-700 font-bold">97.0%</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Check Digit '1' Pass</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 4: Multimodal Evidence Fusion -->
+        <div id="tab-fusion" class="hidden p-6 space-y-4">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-[#001F27]">7-Dimensional Multimodal Evidence Synthesis Matrix</h3>
+            <p class="text-xs text-[#0F2F38]">Synthesis weights mapped to regularized logistic regression calibrated via isotonic regression.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <span class="text-xs font-bold text-[#001F27]">1. Global Visual Texture (CNN)</span>
+              <div class="flex justify-between items-center font-mono text-xs">
+                <span>P_global Score:</span> <span class="font-bold text-[#001F27]">0.2780 (27.8%)</span>
+              </div>
+              <div class="w-full bg-[#CBF1F5] h-1.5 rounded-full overflow-hidden">
+                <div class="bg-[#00696E] h-1.5" style="width: 27.8%"></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <span class="text-xs font-bold text-[#001F27]">2. Dedicated Patch Classifier</span>
+              <div class="flex justify-between items-center font-mono text-xs">
+                <span>P_patch Score:</span> <span class="font-bold text-[#001F27]">0.0210 (2.1%)</span>
+              </div>
+              <div class="w-full bg-[#CBF1F5] h-1.5 rounded-full overflow-hidden">
+                <div class="bg-[#00696E] h-1.5" style="width: 2.1%"></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <span class="text-xs font-bold text-[#001F27]">3. JPEG Error Level Analysis (ELA)</span>
+              <div class="flex justify-between items-center font-mono text-xs">
+                <span>ELA Inconsistency:</span> <span class="font-bold text-[#001F27]">0.1840 (Normal &lt; 0.35)</span>
+              </div>
+              <div class="w-full bg-[#CBF1F5] h-1.5 rounded-full overflow-hidden">
+                <div class="bg-[#00696E] h-1.5" style="width: 18.4%"></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <span class="text-xs font-bold text-[#001F27]">4. Sensor Noise Discontinuity</span>
+              <div class="flex justify-between items-center font-mono text-xs">
+                <span>Noise Inconsistency:</span> <span class="font-bold text-[#001F27]">14.2 (Normal &lt; 25.0)</span>
+              </div>
+              <div class="w-full bg-[#CBF1F5] h-1.5 rounded-full overflow-hidden">
+                <div class="bg-[#00696E] h-1.5" style="width: 28%"></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <span class="text-xs font-bold text-[#001F27]">5. High-Frequency Edge Energy</span>
+              <div class="flex justify-between items-center font-mono text-xs">
+                <span>Edge Variance:</span> <span class="font-bold text-[#001F27]">2410.5 (Expected: 200–8000)</span>
+              </div>
+              <div class="w-full bg-[#CBF1F5] h-1.5 rounded-full overflow-hidden">
+                <div class="bg-[#00696E] h-1.5" style="width: 42%"></div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] space-y-2">
+              <span class="text-xs font-bold text-[#001F27]">6. Optical Character Recognition</span>
+              <div class="flex justify-between items-center font-mono text-xs">
+                <span>Average Confidence:</span> <span class="font-bold text-[#001F27]">0.9650 (96.5%)</span>
+              </div>
+              <div class="w-full bg-[#CBF1F5] h-1.5 rounded-full overflow-hidden">
+                <div class="bg-[#00696E] h-1.5" style="width: 96.5%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Screening Report Export -->
+        <div id="tab-export" class="hidden p-6 space-y-5">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-[#001F27]">Compliance Record & Screening Report Export</h3>
+            <p class="text-xs text-[#0F2F38]">Export standardized forensic evidentiary packages formatted for secondary examiner review.</p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-[#E3FDFD] border border-[#A6E3E9] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-[#CBF1F5] border border-[#A6E3E9] flex items-center justify-center text-[#001F27]">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              </div>
+              <div>
+                <p class="font-mono text-xs font-bold text-[#001F27]">DocVerify_Screening_Report_aze_passport_34.pdf</p>
+                <p class="text-[11px] text-[#0F2F38]">SHA256: 7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button onclick="downloadMockPDF()" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold bg-[#71C9CE] hover:bg-[#5ebdc2] text-[#001F27] border border-[#001F27] shadow-sm flex items-center justify-center gap-1.5 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Download Report PDF</span>
+              </button>
+              <button onclick="exportJSON()" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold bg-[#FFFFFF] hover:bg-[#CBF1F5] text-[#001F27] border border-[#A6E3E9] shadow-sm flex items-center justify-center gap-1.5 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><polyline points="7 11 12 16 17 11"/><line x1="12" y1="4" x2="12" y2="16"/></svg>
+                <span>Export JSON</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Persistent Examiner Action Dock -->
+      <div class="p-4 rounded-2xl bg-[#CBF1F5] border border-[#A6E3E9] shadow-subtle flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+          <span class="text-xs font-bold text-[#001F27]">Human Examiner Action Dock</span>
+          <span class="text-xs text-[#0F2F38] hidden sm:inline">• Automated pass recommendations require reviewer sign-off</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openExaminerModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FFFFFF] hover:bg-[#E3FDFD] text-[#001F27] border border-[#A6E3E9] transition-colors">
+            Analyst Sign-off
+          </button>
+          <button onclick="switchScreen('screen-3')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#71C9CE] hover:bg-[#5ebdc2] text-[#001F27] border border-[#001F27] transition-colors">
+            Inspect Tampered Edge Cases &rarr;
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ##################################################################### -->
+    <!-- SCREEN 3: ANOMALY DETECTION & EDGE CASES (FLAGGED STATE)              -->
+    <!-- ##################################################################### -->
+    <div id="screen-3" class="hidden space-y-6">
+
+      <!-- Metadata & Telemetry Ribbon -->
+      <div class="bg-[#CBF1F5] rounded-xl px-5 py-3 border border-[#A6E3E9] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-4 flex-wrap font-mono">
+          <div><span class="text-[#0F2F38]">INGEST ID:</span> <span class="font-bold text-[#001F27]">SEC-AZ-2024-91204</span></div>
+          <div class="hidden sm:block text-[#A6E3E9]">|</div>
+          <div><span class="text-[#0F2F38]">PIPELINE:</span> <span class="font-semibold text-rose-800 font-bold">Multi-Spectral Anomaly Triggered</span></div>
+          <div class="hidden sm:block text-[#A6E3E9]">|</div>
+          <div><span class="text-[#0F2F38]">TIMESTAMP:</span> <span class="text-[#001F27]">2024-11-16 14:48:12 UTC</span></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchScreen('screen-2')" class="px-2.5 py-1 rounded bg-[#E3FDFD] hover:bg-[#FFFFFF] border border-[#A6E3E9] font-semibold text-[#001F27] transition-colors flex items-center gap-1">
+            &larr; <span>Back to Pass Scenario</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Executive Flagged Alert Banner: Red Alarm State -->
+      <div class="rounded-2xl p-6 bg-rose-50 border-2 border-rose-500 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+        <div class="absolute left-0 top-0 bottom-0 w-2.5 bg-rose-600"></div>
+        <div class="flex items-start gap-4">
+          <div class="p-3 bg-rose-100 rounded-xl text-rose-700 flex-shrink-0 mt-1">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-extrabold uppercase tracking-wide bg-rose-200 text-rose-950 border border-rose-400">
+              SCREENING ALERT: POTENTIAL TAMPERING FLAGGED
+            </div>
+            <h2 class="font-heading font-extrabold text-2xl text-rose-950 mt-1.5">Signal Anomaly Detected: Field Splicing & Noise Discontinuity</h2>
+            <p class="text-sm text-rose-900 max-w-2xl mt-1 leading-relaxed font-medium">
+              Multi-modal synthesis detected severe localized copy-move splicing on the portrait boundary and Date-of-Birth field. 
+              <span class="font-bold underline">Mandatory secondary human compliance inspection required prior to identity admission.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Telemetry Scorecard (High Risk) -->
+        <div class="flex md:flex-col items-center md:items-end justify-between border-t md:border-t-0 md:border-l border-rose-300 pt-3 md:pt-0 md:pl-8 flex-shrink-0">
+          <div class="text-left md:text-right">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-900">Calibrated Probability</span>
+            <p class="font-mono font-extrabold text-3xl text-rose-700 leading-none mt-1">84.2%</p>
+          </div>
+          <div class="text-right mt-0 md:mt-3">
+            <span class="inline-block text-xs font-mono font-bold px-2 py-0.5 rounded bg-rose-200 text-rose-950 border border-rose-400">
+              Risk Index: 88.5 / 100
+            </span>
+            <span class="block text-[11px] text-rose-800 font-semibold mt-0.5">Threshold: 72.0% (Exceeded)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Real-World Edge Case Diagnostic Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        <!-- Diagnostic 1: Template Unsupported -->
+        <div class="bg-[#FFFFFF] p-5 rounded-2xl border border-amber-300 shadow-card space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-amber-200">
+            <span class="text-xs font-bold text-amber-900 uppercase">Case A: Template Unsupported</span>
+            <span class="text-[10px] font-mono font-bold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded">Manual Review</span>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-amber-950">
+              <svg class="w-4 h-4 text-amber-700 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>Patch & OCR Inspection SKIPPED</span>
+            </div>
+            <p class="text-[11px] text-amber-900">
+              Document aspect ratio (1.18:1) did not match any of the 10 supported regional specifications. The system deliberately bypassed template cropping and did not default to Albania ID.
+            </p>
+          </div>
+          <div class="text-xs font-mono text-[#0F2F38]">
+            <p>• Geometric Match Confidence: <span class="font-bold text-rose-700">0.18</span></p>
+            <p>• Fallback Action: <span class="font-bold">Manual Regional Inspection</span></p>
+          </div>
+        </div>
+
+        <!-- Diagnostic 2: OCR Uncertainty & Font Drift -->
+        <div class="bg-[#FFFFFF] p-5 rounded-2xl border border-rose-300 shadow-card space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-rose-200">
+            <span class="text-xs font-bold text-rose-900 uppercase">Case B: OCR Uncertainty & Drift</span>
+            <span class="text-[10px] font-mono font-bold text-rose-900 bg-rose-100 px-1.5 py-0.5 rounded">Checksum Fail</span>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-rose-950">
+              <svg class="w-4 h-4 text-rose-700 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              <span>Font Glyph Drift & Date Checksum Fail</span>
+            </div>
+            <p class="text-[11px] text-rose-900">
+              Date-of-Birth OCR yielded <span class="font-mono font-bold">"1987-0?-18"</span> with high stroke variance. The checksum calculation failed against the MRZ digit. Missing or corrupt text is treated as neutral, not evidence of authenticity.
+            </p>
+          </div>
+          <div class="text-xs font-mono text-[#0F2F38]">
+            <p>• EasyOCR Match Rate: <span class="font-bold text-rose-700">34.1%</span></p>
+            <p>• MRZ Digit Status: <span class="font-bold text-rose-700">Mismatch (Expected 8, got 1)</span></p>
+          </div>
+        </div>
+
+        <!-- Diagnostic 3: ELA & Splicing Forensics -->
+        <div class="bg-[#FFFFFF] p-5 rounded-2xl border border-rose-300 shadow-card space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-rose-200">
+            <span class="text-xs font-bold text-rose-900 uppercase">Case C: JPEG ELA & Splicing</span>
+            <span class="text-[10px] font-mono font-bold text-rose-900 bg-rose-100 px-1.5 py-0.5 rounded">High Anomaly</span>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 space-y-1.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-rose-950">
+              <svg class="w-4 h-4 text-rose-700 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span>Compression Gradient Inconsistency</span>
+            </div>
+            <p class="text-[11px] text-rose-900">
+              Error Level Analysis (Q=90) revealed an anomalous high-energy boundary surrounding the facial portrait zone (+18.4 dB variance), proving multi-pass resaving.
+            </p>
+          </div>
+          <div class="text-xs font-mono text-[#0F2F38]">
+            <p>• ELA Inconsistency: <span class="font-bold text-rose-700">0.5120 (Threshold: 0.35)</span></p>
+            <p>• Noise Residual Variance: <span class="font-bold text-rose-700">38.4 (Elevated)</span></p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Multi-Spectral Spectral Forensic Workbench -->
+      <div class="bg-[#FFFFFF] rounded-2xl border border-[#A6E3E9] shadow-card overflow-hidden">
+        <div class="px-6 py-4 bg-[#CBF1F5] border-b border-[#A6E3E9] flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="font-heading font-bold text-sm text-[#001F27]">Multi-Spectral Forensic Channel Simulator</h3>
+            <p class="text-xs text-[#0F2F38]">Inspect substrate under simulated non-destructive optical wavebands for ink absorption and secondary adhesive halos.</p>
+          </div>
+
+          <!-- Spectral Channel Selector Buttons -->
+          <div class="flex items-center space-x-1.5 bg-[#FFFFFF] p-1 rounded-xl border border-[#A6E3E9]">
+            <button id="spec-white" onclick="switchSpectralChannel('white')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#71C9CE] text-[#001F27] border border-[#001F27] transition-all">
+              Visible (D65 White)
+            </button>
+            <button id="spec-ir" onclick="switchSpectralChannel('ir')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0F2F38] hover:bg-[#E3FDFD] transition-all">
+              Infrared (850nm Drop)
+            </button>
+            <button id="spec-uv" onclick="switchSpectralChannel('uv')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#0F2F38] hover:bg-[#E3FDFD] transition-all">
+              Ultraviolet (365nm UV)
+            </button>
+          </div>
+        </div>
+
+        <!-- Spectral Canvas Container -->
+        <div class="p-6 bg-[#E3FDFD]/50 flex items-center justify-center min-h-[380px]">
+          <div id="spectral-viewport" class="relative rounded-xl overflow-hidden border-2 border-rose-500 shadow-elevated max-w-2xl w-full p-6 transition-all duration-300 bg-white">
+            
+            <!-- Dynamic Spectral Channel Info Tag -->
+            <div class="flex items-center justify-between pb-4 border-b border-gray-200">
+              <div class="flex items-center gap-2">
+                <span id="spectral-tag" class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#E3FDFD] text-[#001F27] border border-[#A6E3E9]">
+                  LIGHT SPECTRUM: Visible D65 Standard
+                </span>
+              </div>
+              <span id="spectral-desc" class="text-xs font-mono text-[#0F2F38]">All wavelength bands transmitted</span>
+            </div>
+
+            <!-- Simulated Altered Document Body -->
+            <div class="my-6 grid grid-cols-12 gap-4 items-center">
+              
+              <!-- Tampered Photo Zone -->
+              <div class="col-span-4 relative">
+                <div id="spec-photo-box" class="aspect-[3/4] rounded-lg border-2 border-dashed border-rose-500 bg-gray-100 flex items-center justify-center p-2 relative overflow-hidden transition-all duration-300">
+                  <div class="text-center font-mono text-xs">
+                    <p class="font-bold text-rose-700">[SPLICED PHOTO]</p>
+                    <p class="text-[10px] text-gray-500 mt-1">ROI +18.4 dB</p>
+                  </div>
+                  <!-- Spliced Reticle Frame -->
+                  <div id="spec-halo" class="hidden absolute inset-0 border-4 border-yellow-400 bg-yellow-400/20 animate-pulse"></div>
+                </div>
+                <span class="block text-[10px] font-mono text-center text-rose-700 font-bold mt-1">Paste-up Boundary Detected</span>
+              </div>
+
+              <!-- Altered Personal Data -->
+              <div class="col-span-8 space-y-3 font-mono text-xs">
+                <div class="p-2.5 rounded bg-gray-50 border border-gray-200">
+                  <span class="text-[10px] text-gray-500 block">SURNAME:</span>
+                  <span class="font-bold text-sm text-[#001F27]">ALIYEV</span>
+                </div>
+
+                <div id="spec-dob-box" class="p-2.5 rounded bg-rose-50 border border-rose-300 transition-colors">
+                  <span class="text-[10px] text-rose-800 font-bold block">DATE OF BIRTH (ALTERED INPAINTING):</span>
+                  <div class="flex items-center justify-between">
+                    <span id="spec-dob-text" class="font-bold text-sm text-rose-700">14 MAY 1988 &rarr; [1987-0?-18]</span>
+                    <span class="text-[10px] bg-rose-200 text-rose-900 px-1 rounded font-bold">Ink Mismatch</span>
+                  </div>
+                </div>
+
+                <div class="p-2.5 rounded bg-gray-50 border border-gray-200">
+                  <span class="text-[10px] text-gray-500 block">ICAO 9303 CHECK DIGIT:</span>
+                  <span class="font-bold text-sm text-rose-700">FAILED (Computed 8 vs. Expected 1)</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Spectral Bottom Legend -->
+            <div id="spectral-legend" class="text-xs text-[#0F2F38] pt-3 border-t border-gray-200 flex items-center justify-between">
+              <span>Examiner Note: Switch to IR to observe secondary ballpoint ink absorption; switch to UV for glue ring.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Human Examiner Audit Decision Bar -->
+      <div class="p-5 rounded-2xl bg-[#CBF1F5] border border-[#A6E3E9] shadow-subtle flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping"></span>
+            <span class="text-xs font-bold text-[#001F27]">Compliance Officer Decision Portal</span>
+          </div>
+          <p class="text-xs text-[#0F2F38] mt-0.5">Audit Package Ready: <code class="font-bold">DocVerify-Audit-AZ-91204.pdf</code> (SHA256 verified)</p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="commitDecision('Reject Document (Tampering Confirmed)', 'rose')" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Reject & Log Forgery
+          </button>
+          
+          <button onclick="commitDecision('Flag for Tier-3 Physical Forensics Lab', 'amber')" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Escalate to Tier-3 Lab
+          </button>
+
+          <button onclick="commitDecision('Approve with Manager Override Exception', 'emerald')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#FFFFFF] hover:bg-gray-100 text-[#001F27] border border-[#A6E3E9] transition-colors">
+            Manager Override
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <!-- ========================================================================= -->
+  <!-- INSTITUTIONAL DISCLAIMER FOOTER                                           -->
+  <!-- ========================================================================= -->
+  <footer class="mt-auto bg-[#CBF1F5] border-t border-[#A6E3E9] py-6 px-4 sm:px-6 lg:px-8 text-center text-xs text-[#0F2F38]">
+    <div class="max-w-5xl mx-auto space-y-2">
+      <div class="flex items-center justify-center space-x-2 font-heading font-bold text-sm text-[#001F27]">
+        <span>DocVerify Research Prototype</span>
+        <span>&bull;</span>
+        <span>Multi-Modal AI Screening Platform</span>
+      </div>
+      <p class="leading-relaxed text-[#1E4D58]">
+        DocVerify combines dual EfficientNet-B0 visual backbones, dedicated sensor-scale patch classifiers, optical character recognition (EasyOCR), and forensic consistency analysis (ELA, noise residual variance, and edge high-pass energy).
+      </p>
+      <p class="font-medium text-[#00696E]">
+        Institutional Notice: This system operates strictly as probabilistic forensic decision support for human-in-the-loop review. It is not an automated or legally binding identity certification system.
+      </p>
+    </div>
+  </footer>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODALS & DRAWERS (BENCHMARKS, JSON EXPORT, DECISION CONFIRM)               -->
+  <!-- ========================================================================= -->
+  
+  <!-- Benchmark Matrix Modal -->
+  <div id="modal-benchmarks" class="hidden fixed inset-0 z-50 bg-[#001F27]/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] rounded-2xl border border-[#A6E3E9] shadow-elevated max-w-2xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#A6E3E9]">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-[#00696E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <h3 class="font-heading font-bold text-base text-[#001F27]">Scientific Validation & McNemar Hypothesis Tests</h3>
+        </div>
+        <button onclick="toggleModal('modal-benchmarks')" class="text-[#0F2F38] hover:text-[#001F27] font-bold text-lg">&times;</button>
+      </div>
+
+      <p class="text-xs text-[#0F2F38]">
+        Performance evaluated strictly on an identity-disjoint, out-of-distribution frozen test split (<span class="font-mono font-bold">N=320: 151 Real, 169 Fake across 139 clusters</span>). All improvements over single-backbone baselines are statistically superior (McNemar $\chi^2 = 32.09, p = 1.47 \times 10^{-8}$).
+      </p>
+
+      <div class="overflow-x-auto rounded-xl border border-[#A6E3E9]">
+        <table class="w-full text-left text-xs font-mono">
+          <thead class="bg-[#CBF1F5] text-[#001F27] font-sans font-bold">
+            <tr>
+              <th class="p-2.5">Pipeline Configuration</th>
+              <th class="p-2.5">Accuracy</th>
+              <th class="p-2.5">Precision</th>
+              <th class="p-2.5">Recall</th>
+              <th class="p-2.5">ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#A6E3E9]">
+            <tr>
+              <td class="p-2.5 font-sans font-medium">Phase 2 Global Baseline</td>
+              <td class="p-2.5">79.69%</td>
+              <td class="p-2.5">82.91%</td>
+              <td class="p-2.5">77.51%</td>
+              <td class="p-2.5">0.9112</td>
+            </tr>
+            <tr class="bg-emerald-50 font-bold text-emerald-950">
+              <td class="p-2.5 font-sans">Phase 8 Production Fusion</td>
+              <td class="p-2.5">91.88%</td>
+              <td class="p-2.5">95.54%</td>
+              <td class="p-2.5">88.76%</td>
+              <td class="p-2.5">0.9780</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-sans font-medium text-gray-500">Oracle Patch (Ground Truth Crop)</td>
+              <td class="p-2.5 text-gray-500">99.38%</td>
+              <td class="p-2.5 text-gray-500">99.41%</td>
+              <td class="p-2.5 text-gray-500">99.35%</td>
+              <td class="p-2.5 text-gray-500">0.9999</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="text-right pt-2">
+        <button onclick="toggleModal('modal-benchmarks')" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#71C9CE] text-[#001F27] border border-[#001F27]">
+          Close Disclosure
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- VANILLA JAVASCRIPT CONTROLLERS                                            -->
+  <!-- ========================================================================= -->
+  <script>
+    // 1. Screen Switcher Controller
+    function switchScreen(screenId) {
+      const screens = ['screen-1', 'screen-2', 'screen-3'];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(screenId);
+      if (target) target.classList.remove('hidden');
+
+      // Update Top Nav Button States
+      const navIds = ['nav-screen-1', 'nav-screen-2', 'nav-screen-3'];
+      navIds.forEach(nid => {
+        const btn = document.getElementById(nid);
+        if (!btn) return;
+        btn.classList.remove('bg-[#71C9CE]', 'text-[#001F27]', 'shadow-sm');
+        btn.classList.add('text-[#0F2F38]');
+      });
+
+      const activeBtn = document.getElementById('nav-' + screenId);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-[#71C9CE]', 'text-[#001F27]', 'shadow-sm');
+        activeBtn.classList.remove('text-[#0F2F38]');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 2. Primary CTA: Execute Screening Transition
+    function runScreening() {
+      // Transition from Screen 1 to Screen 2
+      switchScreen('screen-2');
+    }
+
+    // 3. Evidence Tab Switcher Controller
+    function switchEvidenceTab(tabId) {
+      const tabs = ['tab-gradcam', 'tab-patches', 'tab-ocr', 'tab-fusion', 'tab-export'];
+      tabs.forEach(t => {
+        const el = document.getElementById(t);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
+
+      // Update tab button styles
+      tabs.forEach(t => {
+        const btnId = t.replace('tab-', 'tab-btn-');
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.classList.remove('bg-[#FFFFFF]', 'border-t-2', 'border-[#00696E]', 'font-bold', 'text-[#001F27]');
+        btn.classList.add('text-[#0F2F38]', 'font-semibold');
+      });
+
+      const activeBtn = document.getElementById(tabId.replace('tab-', 'tab-btn-'));
+      if (activeBtn) {
+        activeBtn.classList.add('bg-[#FFFFFF]', 'border-t-2', 'border-[#00696E]', 'font-bold', 'text-[#001F27]');
+        activeBtn.classList.remove('text-[#0F2F38]', 'font-semibold');
+      }
+    }
+
+    // 4. Heatmap Opacity Slider Controller
+    function updateHeatmapOpacity(val) {
+      const layer = document.getElementById('heatmap-overlay-elm');
+      const label = document.getElementById('slider-val');
+      if (layer) {
+        layer.style.opacity = (val / 100);
+      }
+      if (label) {
+        label.innerText = val + '%';
+      }
+    }
+
+    // 5. Canvas Viewport Tools (Zoom, Rotate, Reticle)
+    let currentScale = 1.0;
+    let currentRotation = 0;
+
+    function zoomCanvas(factor) {
+      currentScale = Math.min(Math.max(currentScale * factor, 0.7), 1.6);
+      applyCanvasTransform();
+    }
+
+    function rotateCanvas() {
+      currentRotation = (currentRotation + 90) % 360;
+      applyCanvasTransform();
+    }
+
+    function applyCanvasTransform() {
+      const wrapper = document.getElementById('passport-canvas-wrapper');
+      if (wrapper) {
+        wrapper.style.transform = `scale(${currentScale}) rotate(${currentRotation}deg)`;
+      }
+    }
+
+    let reticleActive = false;
+    function toggleReticle() {
+      reticleActive = !reticleActive;
+      const overlay = document.getElementById('reticle-overlay');
+      const btn = document.getElementById('btn-reticle-toggle');
+      if (overlay) {
+        overlay.classList.toggle('opacity-0', !reticleActive);
+        overlay.classList.toggle('opacity-100', reticleActive);
+      }
+      if (btn) {
+        btn.classList.toggle('bg-[#71C9CE]', reticleActive);
+      }
+    }
+
+    // 6. Multi-Spectral Channel Switcher (Screen 3)
+    function switchSpectralChannel(channel) {
+      const btnWhite = document.getElementById('spec-white');
+      const btnIr = document.getElementById('spec-ir');
+      const btnUv = document.getElementById('spec-uv');
+      const tag = document.getElementById('spectral-tag');
+      const desc = document.getElementById('spectral-desc');
+      const viewport = document.getElementById('spectral-viewport');
+      const halo = document.getElementById('spec-halo');
+      const photoBox = document.getElementById('spec-photo-box');
+      const dobBox = document.getElementById('spec-dob-box');
+      const dobText = document.getElementById('spec-dob-text');
+
+      // Reset button styles
+      [btnWhite, btnIr, btnUv].forEach(b => {
+        b.classList.remove('bg-[#71C9CE]', 'text-[#001F27]', 'border', 'border-[#001F27]', 'font-bold');
+        b.classList.add('text-[#0F2F38]', 'font-semibold');
+      });
+
+      if (channel === 'white') {
+        btnWhite.classList.add('bg-[#71C9CE]', 'text-[#001F27]', 'border', 'border-[#001F27]', 'font-bold');
+        tag.innerText = 'LIGHT SPECTRUM: Visible D65 Standard';
+        desc.innerText = 'Standard RGB spectrum illumination';
+        viewport.style.backgroundColor = '#FFFFFF';
+        viewport.style.filter = 'none';
+        halo.classList.add('hidden');
+        photoBox.style.backgroundColor = '#f3f4f6';
+        dobBox.style.backgroundColor = '#fef2f2';
+        dobText.style.opacity = '1.0';
+      } else if (channel === 'ir') {
+        btnIr.classList.add('bg-[#71C9CE]', 'text-[#001F27]', 'border', 'border-[#001F27]', 'font-bold');
+        tag.innerText = 'LIGHT SPECTRUM: Infrared 850nm Absorption';
+        desc.innerText = 'Ink pigment differential absorption';
+        viewport.style.backgroundColor = '#f9fafb';
+        viewport.style.filter = 'grayscale(100%) contrast(120%)';
+        halo.classList.add('hidden');
+        photoBox.style.backgroundColor = '#e5e7eb';
+        dobBox.style.backgroundColor = '#f3f4f6';
+        dobText.style.opacity = '0.15'; // Ballpoint inpainting ink drops out under IR!
+      } else if (channel === 'uv') {
+        btnUv.classList.add('bg-[#71C9CE]', 'text-[#001F27]', 'border', 'border-[#001F27]', 'font-bold');
+        tag.innerText = 'LIGHT SPECTRUM: Ultraviolet 365nm Fluorescence';
+        desc.innerText = 'Adhesive halo and substrate fluorescence';
+        viewport.style.backgroundColor = '#0b0f19';
+        viewport.style.filter = 'none';
+        halo.classList.remove('hidden'); // Glowing adhesive ring appears!
+        photoBox.style.backgroundColor = '#111827';
+        dobBox.style.backgroundColor = '#1f2937';
+        dobText.style.opacity = '1.0';
+      }
+    }
+
+    // 7. Modals & Accordions
+    function toggleAccordion(accId) {
+      const el = document.getElementById(accId);
+      const arrow = document.getElementById('bench-arrow');
+      if (el) {
+        const isHidden = el.classList.contains('hidden');
+        el.classList.toggle('hidden', !isHidden);
+        if (arrow) {
+          arrow.innerText = isHidden ? '▲ Click to Collapse' : '▼ Click to Expand';
+        }
+      }
+    }
+
+    function toggleModal(modalId) {
+      const m = document.getElementById(modalId);
+      if (m) m.classList.toggle('hidden');
+    }
+
+    function toggleManualTpl(isManual) {
+      const container = document.getElementById('manual-tpl-container');
+      const sel = document.getElementById('jurisdiction-select');
+      if (container && sel) {
+        sel.disabled = !isManual;
+        container.style.opacity = isManual ? '1.0' : '0.65';
+      }
+    }
+
+    // 8. Interactive Downloads & Decisions
+    function downloadMockPDF() {
+      const blob = new Blob([
+        `%PDF-1.4\n% DOCVERIFY COMPLIANCE AUDIT CERTIFICATE\n` +
+        `Document: aze_passport_34.jpg\n` +
+        `Verdict: Consistent with Authentic Baseline\n` +
+        `Calibrated Probability: 0.0%\n` +
+        `Risk Index: 2.7 / 100\n` +
+        `Verified Jurisdictions: 10\n` +
+        `System: DocVerify Research Prototype\n`
+      ], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DocVerify_Screening_Report_aze_passport_34.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const evidenceData = {
+        ingest_id: "SEC-AZ-2024-88419",
+        filename: "aze_passport_34.jpg",
+        jurisdiction: "aze_passport",
+        verdict: "CONSISTENT_WITH_AUTHENTIC_BASELINE",
+        calibrated_probability: 0.0,
+        risk_index: 2.7,
+        policy_threshold: 0.72,
+        metrics: {
+          p_global: 0.2780,
+          p_patch: 0.0210,
+          ela_inconsistency: 0.1840,
+          noise_inconsistency: 14.2,
+          edge_variance: 2410.5,
+          ocr_confidence: 0.9650
+        },
+        disclaimer: "DocVerify Research Prototype. For compliance decision support only."
+      };
+      const blob = new Blob([JSON.stringify(evidenceData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DocVerify_Evidence_AZ_88419.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function commitDecision(action, color) {
+      alert(`[Examiner Action Recorded]\n\nDecision: ${action}\nTimestamp: ${new Date().toISOString()}\nLogged to Audit Ledger.`);
+    }
+
+    function openExaminerModal() {
+      alert("Analyst Sign-off Portal\n\nReviewer: Senior Compliance Officer\nStatus: Document verified authentic under balanced policy. Signed digital audit token generated.");
+    }
+
+    function simulateFileClear() {
+      if (confirm("Remove active document payload 'aze_passport_34.jpg'?")) {
+        alert("Payload cleared. To restore preview, click 1. Intake & Setup.");
+      }
+    }
+  </script>
+
+</body>
+</html>
+

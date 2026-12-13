@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1160" viewBox="0 0 1440 1160" role="img" aria-labelledby="title desc">
+  <title id="title">DocVerify UI/UX dashboard template</title>
+  <desc id="desc">A desktop dashboard mockup showing document upload and screening configuration, an inconclusive screening assessment, evidence summaries, evidence tabs, a document preview, and a human review recommendation.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E3FDFD"/><stop offset="1" stop-color="#F5FFFF"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#083344" flood-opacity=".08"/></filter>
+    <style>
+      .sans{font-family:Inter,Arial,sans-serif}.mono{font-family:'Courier New',monospace}.ink{fill:#083344}.muted{fill:#52717B}.tiny{font-size:12px}.small{font-size:14px}.body{font-size:16px}.label{font-size:13px;font-weight:700;letter-spacing:.5px}.head{font-size:20px;font-weight:750}.card{fill:#fff;stroke:#A6E3E9;stroke-width:1.5}.soft{fill:#CBF1F5}.line{stroke:#D6EEF0;stroke-width:1}
+    </style>
+  </defs>
+  <rect width="1440" height="1160" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1440" height="76" fill="#FFFFFF"/>
+  <path d="M0 75.5H1440" stroke="#A6E3E9"/>
+  <g class="sans">
+    <rect x="64" y="18" width="40" height="40" rx="12" fill="#71C9CE"/>
+    <path d="M76 29h16v19H76zM80 34h8M80 39h8M80 44h5" fill="none" stroke="#083344" stroke-width="2" stroke-linecap="round"/>
+    <text x="116" y="39" class="ink" font-size="20" font-weight="800">DocVerify</text>
+    <text x="116" y="57" class="muted tiny">AI-assisted document screening</text>
+    <rect x="1163" y="25" width="205" height="30" rx="15" fill="#E9F8F9" stroke="#A6E3E9"/>
+    <circle cx="1181" cy="40" r="5" fill="#D99A2B"/>
+    <text x="1194" y="45" class="ink small" font-weight="700">Research prototype</text>
+
+    <text x="64" y="119" class="ink" font-size="27" font-weight="800">Document screening</text>
+    <text x="64" y="145" class="muted body">Review an image and its supporting signals. The result is decision support for a human reviewer.</text>
+
+    <!-- Intake cards -->
+    <rect x="64" y="170" width="750" height="224" rx="18" class="card" filter="url(#shadow)"/>
+    <text x="88" y="207" class="ink head">Upload document</text>
+    <text x="88" y="231" class="muted small">Add a clear image of a supported identity document.</text>
+    <rect x="88" y="250" width="330" height="119" rx="13" fill="#F5FFFF" stroke="#71C9CE" stroke-width="2" stroke-dasharray="7 5"/>
+    <circle cx="253" cy="282" r="17" fill="#CBF1F5"/>
+    <path d="M253 290v-16m-6 6 6-6 6 6M243 296h20" fill="none" stroke="#08747A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="253" y="326" text-anchor="middle" class="ink small" font-weight="700">Drop an image here or <tspan fill="#08747A">Browse files</tspan></text>
+    <text x="253" y="349" text-anchor="middle" class="muted tiny">JPG · JPEG · PNG · WEBP · BMP  |  Max 25 MB</text>
+    <rect x="440" y="250" width="350" height="119" rx="13" fill="#F8FCFC" stroke="#D6EEF0"/>
+    <rect x="458" y="266" width="55" height="72" rx="5" fill="#CBF1F5"/>
+    <rect x="465" y="273" width="41" height="58" rx="3" fill="#F8FFFF" stroke="#71C9CE"/>
+    <circle cx="478" cy="288" r="7" fill="#71C9CE"/><rect x="489" y="281" width="12" height="3" rx="1.5" fill="#71C9CE"/>
+    <path d="M472 301h27M472 307h24M472 313h18" stroke="#7AA3AA" stroke-width="2" stroke-linecap="round"/>
+    <text x="527" y="282" class="ink small" font-weight="700">id_front_scan.jpg</text>
+    <text x="527" y="305" class="muted tiny">JPEG image  ·  2480 × 1650 px</text>
+    <text x="527" y="330" fill="#08747A" class="tiny" font-weight="700">Image ready for screening</text>
+    <text x="758" y="282" fill="#08747A" class="small" font-weight="700">Replace</text>
+
+    <rect x="834" y="170" width="542" height="224" rx="18" class="card" filter="url(#shadow)"/>
+    <text x="858" y="207" class="ink head">Screening configuration</text>
+    <text x="858" y="235" class="ink label">DOCUMENT SPECIFICATION</text>
+    <rect x="858" y="248" width="237" height="38" rx="9" fill="#FFFFFF" stroke="#A6E3E9"/>
+    <circle cx="878" cy="267" r="7" fill="#71C9CE" stroke="#08747A" stroke-width="2"/>
+    <text x="894" y="272" class="ink small" font-weight="700">Automatic detection</text>
+    <rect x="1103" y="248" width="247" height="38" rx="9" fill="#FFFFFF" stroke="#A6E3E9"/>
+    <circle cx="1123" cy="267" r="7" fill="#FFFFFF" stroke="#8CAAB0" stroke-width="2"/>
+    <text x="1139" y="272" class="ink small">Manual override</text>
+    <text x="858" y="311" class="ink label">RISK POLICY</text>
+    <rect x="858" y="322" width="154" height="42" rx="9" fill="#CBF1F5" stroke="#08747A" stroke-width="1.5"/>
+    <text x="935" y="340" text-anchor="middle" class="ink tiny" font-weight="700">Balanced · 72%</text>
+    <text x="935" y="355" text-anchor="middle" class="muted tiny">Default</text>
+    <rect x="1022" y="322" width="154" height="42" rx="9" fill="#FFFFFF" stroke="#A6E3E9"/>
+    <text x="1099" y="340" text-anchor="middle" class="ink tiny" font-weight="700">Conservative · 50%</text>
+    <text x="1099" y="355" text-anchor="middle" class="muted tiny">More reviews</text>
+    <rect x="1186" y="322" width="164" height="42" rx="9" fill="#FFFFFF" stroke="#A6E3E9"/>
+    <text x="1268" y="340" text-anchor="middle" class="ink tiny" font-weight="700">High-specificity · 80%</text>
+    <text x="1268" y="355" text-anchor="middle" class="muted tiny">Fewer false alarms</text>
+
+    <!-- Result assessment -->
+    <rect x="64" y="416" width="1312" height="170" rx="18" fill="#FFF9EC" stroke="#E8C983" stroke-width="1.5" filter="url(#shadow)"/>
+    <circle cx="101" cy="458" r="18" fill="#F5E5BE"/>
+    <path d="M101 448v12m0 6v1" stroke="#916019" stroke-width="3" stroke-linecap="round"/>
+    <text x="132" y="451" fill="#765116" class="label">SCREENING ASSESSMENT · REVIEW RECOMMENDED</text>
+    <text x="132" y="481" class="ink" font-size="23" font-weight="800">The result is inconclusive</text>
+    <text x="132" y="508" class="muted body">Some evidence could not be confirmed. Review the signals below before making a decision.</text>
+    <text x="132" y="548" class="muted small">Template: Spain — National Identity Card</text>
+    <line x1="1000" y1="440" x2="1000" y2="562" stroke="#E8D9B5"/>
+    <text x="1032" y="456" class="muted label">CALIBRATED FORGERY PROBABILITY</text>
+    <text x="1032" y="507" class="ink" font-size="42" font-weight="800">68.4%</text>
+    <rect x="1032" y="521" width="308" height="8" rx="4" fill="#EEE5D2"/>
+    <rect x="1032" y="521" width="211" height="8" rx="4" fill="#D49A31"/>
+    <text x="1032" y="553" class="muted small">Balanced policy · Threshold 72%</text>
+
+    <!-- Evidence tiles -->
+    <text x="64" y="625" class="ink head">Evidence summary</text>
+    <text x="1376" y="625" text-anchor="end" class="muted small">Signals are supporting evidence, not proof</text>
+    <g filter="url(#shadow)">
+      <rect x="64" y="643" width="248" height="100" rx="14" class="card"/>
+      <rect x="328" y="643" width="248" height="100" rx="14" class="card"/>
+      <rect x="592" y="643" width="248" height="100" rx="14" class="card"/>
+      <rect x="856" y="643" width="248" height="100" rx="14" class="card"/>
+      <rect x="1120" y="643" width="256" height="100" rx="14" class="card"/>
+    </g>
+    <text x="84" y="670" class="muted label">DOCUMENT TYPE</text><text x="84" y="701" class="ink body" font-weight="750">Spain · National ID</text><text x="84" y="725" fill="#08747A" class="tiny" font-weight="700">Layout identified</text>
+    <text x="348" y="670" class="muted label">VISUAL ANALYSIS</text><text x="348" y="701" class="ink" font-size="23" font-weight="800">61.2%</text><text x="421" y="701" class="muted small">Global visual score</text><text x="348" y="725" fill="#A46A16" class="tiny" font-weight="700">Moderate signal</text>
+    <text x="612" y="670" class="muted label">FIELD INSPECTION</text><text x="612" y="701" class="ink" font-size="23" font-weight="800">42.8%</text><text x="685" y="701" class="muted small">Patch score</text><text x="612" y="725" fill="#08747A" class="tiny" font-weight="700">Low concern</text>
+    <text x="876" y="670" class="muted label">TEXT &amp; TYPOGRAPHY</text><text x="876" y="701" class="ink body" font-weight="750">OCR available</text><text x="876" y="725" class="muted tiny">Confidence 86.1%</text>
+    <text x="1140" y="670" class="muted label">FORENSIC CUES</text><text x="1140" y="701" class="ink body" font-weight="750">Mild anomaly</text><text x="1140" y="725" class="muted tiny">ELA · noise · edges</text>
+
+    <!-- Evidence review area -->
+    <rect x="64" y="765" width="1312" height="300" rx="18" class="card" filter="url(#shadow)"/>
+    <path d="M64 821H1376" class="line"/>
+    <rect x="82" y="779" width="182" height="42" rx="9" fill="#CBF1F5"/>
+    <text x="173" y="805" text-anchor="middle" class="ink small" font-weight="750">Visual attribution</text>
+    <text x="355" y="805" text-anchor="middle" class="muted small">Field inspection</text>
+    <text x="541" y="805" text-anchor="middle" class="muted small">Text integrity</text>
+    <text x="723" y="805" text-anchor="middle" class="muted small">Evidence fusion</text>
+    <text x="887" y="805" text-anchor="middle" class="muted small">PDF report</text>
+    <rect x="82" y="840" width="530" height="197" rx="12" fill="#F4FBFB" stroke="#D6EEF0"/>
+    <!-- Stylized ID preview -->
+    <rect x="122" y="865" width="450" height="149" rx="11" fill="#DFF5F5" stroke="#91CED2"/>
+    <rect x="140" y="881" width="104" height="116" rx="7" fill="#A9DADD"/>
+    <circle cx="191" cy="918" r="23" fill="#F5D2B5"/>
+    <path d="M153 979c5-28 71-28 76 0" fill="#76AAB0"/>
+    <rect x="260" y="883" width="245" height="10" rx="5" fill="#7DAFB3"/>
+    <rect x="260" y="909" width="186" height="7" rx="3.5" fill="#A0C5C8"/>
+    <rect x="260" y="930" width="216" height="7" rx="3.5" fill="#A0C5C8"/>
+    <rect x="260" y="951" width="143" height="7" rx="3.5" fill="#A0C5C8"/>
+    <rect x="260" y="973" width="271" height="11" rx="5" fill="#B7D8DA"/>
+    <ellipse cx="379" cy="933" rx="105" ry="48" fill="#EF8C52" opacity=".22"/>
+    <ellipse cx="427" cy="942" rx="57" ry="29" fill="#E46D4A" opacity=".3"/>
+    <text x="347" y="1030" text-anchor="middle" class="muted tiny">Illustrative heatmap overlay · not a document scan</text>
+    <text x="645" y="858" class="ink head">Visual attribution</text>
+    <text x="645" y="884" class="muted small">Highlighted areas contributed to the global visual assessment.</text>
+    <rect x="645" y="907" width="11" height="11" rx="3" fill="#E46D4A"/><text x="666" y="917" class="ink small">Higher model attention</text>
+    <rect x="645" y="934" width="11" height="11" rx="3" fill="#F1B76B"/><text x="666" y="944" class="ink small">Lower model attention</text>
+    <text x="645" y="981" class="muted small">Compare this view with the original image and other</text>
+    <text x="645" y="1002" class="muted small">signals. Attention maps do not confirm tampering on their own.</text>
+    <rect x="1113" y="934" width="230" height="50" rx="11" fill="#71C9CE"/>
+    <path d="M1140 958h16m-8-8 8 8-8 8" fill="none" stroke="#083344" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1170" y="964" class="ink small" font-weight="750">Generate PDF report</text>
+
+    <!-- Footer -->
+    <path d="M64 1090H1376" stroke="#A6E3E9"/>
+    <circle cx="78" cy="1120" r="8" fill="#CBF1F5" stroke="#71C9CE"/>
+    <text x="96" y="1125" class="ink small" font-weight="750">Human-in-the-loop screening</text>
+    <text x="1376" y="1125" text-anchor="end" class="muted small">Research prototype · Not a legally binding identity certification</text>
+  </g>
+</svg>

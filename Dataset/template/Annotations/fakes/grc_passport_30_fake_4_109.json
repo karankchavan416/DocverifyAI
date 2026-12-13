@@ -1,0 +1,10 @@
+{
+  "name": "grc_passport_30_fake_4_109",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "grc_passport_83.jpg",
+  "second_src": "grc_passport_30.jpg",
+  "field": "issue_date",
+  "second_field": "issue_date"
+}

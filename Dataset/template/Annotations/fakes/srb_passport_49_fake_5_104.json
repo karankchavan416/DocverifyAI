@@ -1,0 +1,10 @@
+{
+  "name": "srb_passport_49_fake_5_104",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "srb_passport_49.jpg",
+  "second_src": "srb_passport_88.jpg",
+  "field": "surname",
+  "second_field": "surname"
+}

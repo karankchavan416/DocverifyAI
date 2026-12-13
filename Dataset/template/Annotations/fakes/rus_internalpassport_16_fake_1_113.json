@@ -1,0 +1,10 @@
+{
+  "name": "rus_internalpassport_16_fake_1_113",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "rus_internalpassport_57.jpg",
+  "second_src": "rus_internalpassport_16.jpg",
+  "field": "gender",
+  "second_field": "birth_place_line0"
+}

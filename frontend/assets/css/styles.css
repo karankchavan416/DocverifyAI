@@ -1,0 +1,1357 @@
+/* ==============================================================================
+   DocVerify AI Screening Design System — Aqua Decision-Support Theme
+   Palette Tokens:
+     #E3FDFD — Page background and light accents
+     #CBF1F5 — Cards and secondary surfaces
+     #A6E3E9 — Borders, hover states, and supporting accents
+     #71C9CE — Primary brand color and key accents
+   Typography & Accessibility:
+     #083344 — High-contrast primary dark text (WCAG AAA compliant)
+     #164e63 — Secondary dark text
+     #155e75 — Muted metadata text
+   ============================================================================== */
+
+/* -------------------------------------------------------------
+   1. Typography & Global Palette Tokens
+   ------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block');
+@import url('https://fonts.googleapis.com/css2?family=Material+Icons:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block');
+
+/* Explicit fallback declaration so any weight from 100-900 maps to Material Symbols */
+@font-face {
+    font-family: 'Material Symbols Rounded';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: block;
+    src: local('Material Symbols Rounded'),
+         local('MaterialSymbols-Rounded'),
+         url('https://fonts.gstatic.com/s/materialsymbolsrounded/v217/sykg-zpnfMgcqUUjvWnDxWQK_vL2-dk.woff2') format('woff2');
+}
+
+:root {
+    /* Primary Aqua Palette */
+    --dv-bg: #E3FDFD;
+    --dv-surface: #CBF1F5;
+    --dv-surface-hover: #d8f7f9;
+    --dv-surface-glass: rgba(203, 241, 245, 0.94);
+    --dv-border: #A6E3E9;
+    --dv-border-accent: #71C9CE;
+    --dv-border-focus: #0e7490;
+    --dv-brand-primary: #71C9CE;
+    --dv-brand-dark: #083344;
+
+    /* WCAG AAA High-Contrast Dark Text */
+    --dv-text-main: #083344;
+    --dv-text-secondary: #164e63;
+    --dv-text-muted: #155e75;
+    --dv-text-subtle: #0e7490;
+
+    /* Semantic Status (Visually Distinct & Accessible - Not Monotone Aqua) */
+    --dv-success-bg: #ecfdf5;
+    --dv-success-border: #059669;
+    --dv-success-text: #065f46;
+    --dv-success-glow: rgba(16, 185, 129, 0.16);
+
+    --dv-warning-bg: #fffbeb;
+    --dv-warning-border: #d97706;
+    --dv-warning-text: #92400e;
+    --dv-warning-glow: rgba(245, 158, 11, 0.16);
+
+    --dv-danger-bg: #fef2f2;
+    --dv-danger-border: #dc2626;
+    --dv-danger-text: #991b1b;
+    --dv-danger-glow: rgba(239, 68, 68, 0.16);
+
+    /* Geometry & Shadows */
+    --dv-radius: 12px;
+    --dv-radius-sm: 8px;
+    --dv-radius-pill: 9999px;
+    --dv-shadow-sm: 0 1px 3px rgba(8, 51, 68, 0.08);
+    --dv-shadow-md: 0 4px 14px rgba(8, 51, 68, 0.10);
+    --dv-shadow-lg: 0 10px 24px rgba(8, 51, 68, 0.12);
+}
+
+/* -------------------------------------------------------------
+   2. Base HTML & Application Background
+   ------------------------------------------------------------- */
+html, body, .stApp {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    background-color: var(--dv-bg) !important;
+    color: var(--dv-text-main) !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible Keyboard Focus Rings */
+*:focus-visible {
+    outline: 2px solid var(--dv-brand-dark) !important;
+    outline-offset: 2px !important;
+}
+
+p, h1, h2, h3, h4, h5, h6,
+.stApp p,
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--dv-text-main) !important;
+}
+
+/* Universal Material Icons / Symbols Isolation (Prevents Ligature Text Collision & Overflow) */
+[data-testid="stIconMaterial"],
+[data-testid="stIconMaterial"] *,
+.material-symbols-rounded,
+.material-icons,
+[class*="material-symbols"],
+[class*="material-icons"],
+span[data-testid*="Icon"],
+div[data-testid*="Icon"] > span,
+div[data-testid*="Chevron"] span,
+summary svg,
+summary [data-testid="stIconMaterial"] {
+    font-family: 'Material Symbols Rounded', 'Material Icons' !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    font-variant: normal !important;
+    font-feature-settings: 'liga' 1, 'liga' !important;
+    -webkit-font-feature-settings: 'liga' 1, 'liga' !important;
+    text-rendering: optimizeLegibility !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    word-wrap: normal !important;
+    white-space: nowrap !important;
+    direction: ltr !important;
+    line-height: 1 !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    vertical-align: middle !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    max-width: 1.5rem !important;
+    max-height: 1.5rem !important;
+    flex-shrink: 0 !important;
+}
+
+code, kbd, samp, pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+}
+
+.block-container {
+    padding-top: 1rem !important;
+    padding-bottom: 3.5rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+    max-width: 1320px !important;
+}
+
+header[data-testid="stHeader"] {
+    display: none !important;
+    height: 0px !important;
+}
+
+#MainMenu, footer {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* -------------------------------------------------------------
+   3. Card Titles, Descriptions & Section Labels
+   ------------------------------------------------------------- */
+.dv-card-title {
+    font-size: 1.15rem !important;
+    font-weight: 800 !important;
+    color: var(--dv-text-main) !important;
+    margin-bottom: 4px !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.3 !important;
+}
+
+.dv-card-desc {
+    font-size: 0.85rem !important;
+    color: var(--dv-text-secondary) !important;
+    margin-bottom: 14px !important;
+    line-height: 1.5 !important;
+}
+
+/* Intake and configuration panels follow the dashboard card layout. */
+div[data-testid="column"]:has(.dv-card-title) {
+    background: #FFFFFF !important;
+    border: 1.5px solid var(--dv-border) !important;
+    border-radius: var(--dv-radius) !important;
+    padding: 20px 22px !important;
+    box-shadow: var(--dv-shadow-sm) !important;
+    align-self: stretch !important;
+}
+
+.dv-section-label {
+    font-size: 0.825rem !important;
+    font-weight: 700 !important;
+    color: var(--dv-text-main) !important;
+    margin-bottom: 6px !important;
+    letter-spacing: -0.01em !important;
+}
+
+.dv-policy-desc {
+    font-size: 0.775rem !important;
+    color: var(--dv-text-secondary) !important;
+    margin-top: 4px !important;
+    margin-bottom: 8px !important;
+    line-height: 1.4 !important;
+}
+
+/* -------------------------------------------------------------
+   4. Application Header Bar (Sticky & Theme-Consistent)
+   Keep this surface on the header itself. Styling its Streamlit
+   parent can accidentally wrap adjacent page content too.
+   ------------------------------------------------------------- */
+.dv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    position: sticky !important;
+    top: 0.5rem !important;
+    z-index: 9999 !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    padding: 12px 20px !important;
+    border-radius: 14px !important;
+    border: 1.5px solid var(--dv-border) !important;
+    box-shadow: var(--dv-shadow-sm) !important;
+    margin-bottom: 1.25rem !important;
+    margin-top: 0 !important;
+}
+
+.dv-brand-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.dv-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--dv-brand-primary);
+    border: 1.5px solid var(--dv-border);
+    border-radius: 11px;
+    box-shadow: var(--dv-shadow-sm);
+    flex-shrink: 0;
+}
+
+.dv-brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.dv-brand-text {
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--dv-text-main) !important;
+}
+
+.dv-brand-subtitle {
+    font-size: 0.78rem;
+    color: var(--dv-text-secondary) !important;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.dv-header-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.dv-prototype-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: var(--dv-radius-pill);
+    background: var(--dv-surface);
+    border: 1px solid var(--dv-border);
+    color: var(--dv-text-main);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.dv-prototype-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d97706;
+    flex-shrink: 0;
+}
+
+.dv-page-intro {
+    margin: 0.25rem 0 1.15rem 0;
+}
+
+.dv-page-title {
+    font-size: 1.65rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    color: var(--dv-text-main) !important;
+    margin: 0 0 0.25rem 0 !important;
+    line-height: 1.2 !important;
+}
+
+.dv-page-subtitle {
+    font-size: 0.95rem !important;
+    color: var(--dv-text-secondary) !important;
+    font-weight: 500 !important;
+    margin: 0 !important;
+    line-height: 1.45 !important;
+}
+
+/* Distinct White Intake, Configuration & Evidence Panel Cards */
+div[data-testid="stHorizontalBlock"]:has(.st-key-dv_upload_card) {
+    align-items: stretch !important;
+}
+
+.st-key-dv_upload_card,
+.st-key-dv_config_card,
+.st-key-dv_evidence_panel {
+    background: #FFFFFF !important;
+    border: 1.5px solid var(--dv-border) !important;
+    border-radius: 18px !important;
+    padding: 20px 22px !important;
+    box-shadow: var(--dv-shadow-sm) !important;
+}
+
+.st-key-dv_upload_card,
+.st-key-dv_config_card {
+    height: 100% !important;
+}
+
+.st-key-dv_doc_mode div[role="radiogroup"],
+.st-key-dv_risk_policy div[role="radiogroup"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+}
+
+.st-key-dv_doc_mode div[role="radiogroup"] > label,
+.st-key-dv_risk_policy div[role="radiogroup"] > label {
+    flex: 1 1 130px !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid var(--dv-border) !important;
+    border-radius: 9px !important;
+    padding: 9px 12px !important;
+    margin: 0 !important;
+}
+
+.st-key-dv_doc_mode div[role="radiogroup"] > label:has(input:checked),
+.st-key-dv_risk_policy div[role="radiogroup"] > label:has(input:checked) {
+    background: var(--dv-surface) !important;
+    border-color: var(--dv-border-focus) !important;
+}
+
+@media (max-width: 768px) {
+    .st-key-dv_doc_mode div[role="radiogroup"] > label,
+    .st-key-dv_risk_policy div[role="radiogroup"] > label {
+        flex: 1 1 100% !important;
+    }
+}
+
+.dv-empty-hint {
+    background: var(--dv-surface);
+    border: 1px solid var(--dv-border);
+    border-radius: var(--dv-radius-sm);
+    padding: 8px 12px;
+    font-size: 0.825rem;
+    font-weight: 600;
+    color: var(--dv-text-secondary);
+    margin-bottom: 10px;
+}
+
+.dv-ready-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--dv-surface);
+    border: 1.5px solid var(--dv-border-accent);
+    border-radius: var(--dv-radius-sm);
+    padding: 9px 12px;
+    margin-bottom: 10px;
+}
+
+.dv-ready-status {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--dv-success-text);
+}
+
+.dv-ready-meta {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--dv-text-main);
+}
+
+.dv-policy-tradeoff {
+    background: var(--dv-surface);
+    border: 1px solid var(--dv-border);
+    border-radius: var(--dv-radius-sm);
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    color: var(--dv-text-secondary);
+    line-height: 1.45;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+.dv-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--dv-success-bg);
+    border: 1px solid var(--dv-success-border);
+    border-radius: var(--dv-radius-pill);
+    padding: 4px 12px;
+    font-size: 0.725rem;
+    font-weight: 700;
+    color: var(--dv-success-text) !important;
+}
+
+.dv-status-dot {
+    width: 7px;
+    height: 7px;
+    background-color: #059669;
+    border-radius: 50%;
+    box-shadow: 0 0 6px #059669;
+}
+
+.dv-env-badge {
+    display: inline-flex;
+    align-items: center;
+    background: var(--dv-surface);
+    border: 1px solid var(--dv-border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.725rem;
+    font-weight: 700;
+    color: var(--dv-text-main) !important;
+}
+
+/* -------------------------------------------------------------
+   5. Radio Buttons & Inputs
+   ------------------------------------------------------------- */
+div[data-testid="stRadio"] > div,
+div[data-testid="stRadio"] div[role="radiogroup"] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+}
+
+div[data-testid="stRadio"] label {
+    background: var(--dv-surface) !important;
+    border: 1.5px solid var(--dv-border) !important;
+    border-radius: var(--dv-radius-sm) !important;
+    padding: 9px 14px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    box-shadow: var(--dv-shadow-sm) !important;
+    flex: 1 1 auto !important;
+    min-width: 140px !important;
+    max-width: 100% !important;
+}
+
+div[data-testid="stRadio"] label:hover {
+    border-color: var(--dv-brand-dark) !important;
+    background: var(--dv-border) !important;
+}
+
+div[data-testid="stRadio"] label p,
+div[data-testid="stRadio"] label span,
+div[data-testid="stRadio"] label div {
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    color: var(--dv-text-main) !important;
+    letter-spacing: -0.01em !important;
+}
+
+/* Dropdown Menu / Selectbox */
+div[data-baseweb="select"] {
+    border-radius: var(--dv-radius-sm) !important;
+}
+
+div[data-baseweb="select"] > div {
+    border-color: var(--dv-border) !important;
+    background-color: var(--dv-surface) !important;
+    border-radius: var(--dv-radius-sm) !important;
+    font-size: 0.875rem !important;
+    color: var(--dv-text-main) !important;
+    min-height: 42px !important;
+    box-shadow: var(--dv-shadow-sm) !important;
+}
+
+div[data-baseweb="select"] span,
+div[data-baseweb="select"] div {
+    color: var(--dv-text-main) !important;
+}
+
+/* -------------------------------------------------------------
+   6. File Uploader Drop Zone & Clean Action Button
+   ------------------------------------------------------------- */
+div[data-testid="stFileUploader"] section {
+    background: #F5FFFF !important;
+    border: 2px dashed var(--dv-brand-primary) !important;
+    border-radius: 13px !important;
+    padding: 22px 18px !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease !important;
+}
+
+div[data-testid="stFileUploader"] section:hover {
+    border-color: var(--dv-brand-dark) !important;
+    background: var(--dv-surface-hover) !important;
+}
+
+/* Restrict font-weight targeting so we NEVER override icon fonts inside the dropzone or button */
+div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzoneInstructions"] span,
+div[data-testid="stFileUploader"] section > div > div > span,
+div[data-testid="stFileUploader"] section > span,
+div[data-testid="stFileUploader"] p {
+    color: var(--dv-text-main) !important;
+    font-weight: 600 !important;
+}
+
+div[data-testid="stFileUploader"] section small {
+    color: var(--dv-text-secondary) !important;
+    font-size: 0.775rem !important;
+    font-weight: 500 !important;
+}
+
+/* File Uploader Button (e.g. "Browse files" or "Upload") */
+div[data-testid="stFileUploader"] section button {
+    background: var(--dv-brand-primary) !important;
+    color: var(--dv-text-main) !important;
+    border: 1.5px solid var(--dv-brand-dark) !important;
+    border-radius: 8px !important;
+    padding: 8px 18px !important;
+    font-size: 0.875rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    box-shadow: 0 2px 8px rgba(8, 51, 68, 0.12) !important;
+    transition: all 0.2s ease !important;
+    position: relative !important;
+    overflow: visible !important;
+}
+
+/* Cleanly isolate icon inside uploader button to prevent double "upload" text overlap */
+div[data-testid="stFileUploader"] section button [data-testid="stIconMaterial"],
+div[data-testid="stFileUploader"] section button .material-symbols-rounded,
+div[data-testid="stFileUploader"] section button span[data-testid*="Icon"] {
+    font-family: 'Material Symbols Rounded', 'Material Icons' !important;
+    font-weight: 400 !important;
+    font-size: 1.2rem !important;
+    width: 1.25rem !important;
+    min-width: 1.25rem !important;
+    max-width: 1.25rem !important;
+    height: 1.25rem !important;
+    max-height: 1.25rem !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    flex-shrink: 0 !important;
+    color: var(--dv-text-main) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+}
+
+/* Button label text */
+div[data-testid="stFileUploader"] section button p,
+div[data-testid="stFileUploader"] section button div > span:not([data-testid="stIconMaterial"]),
+div[data-testid="stFileUploader"] section button span[data-testid="stMarkdownContainer"] p {
+    font-weight: 800 !important;
+    color: var(--dv-text-main) !important;
+    margin: 0 !important;
+    display: inline-block !important;
+}
+
+div[data-testid="stFileUploader"] section button:hover {
+    background: #5ebdc2 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(8, 51, 68, 0.2) !important;
+}
+
+/* -------------------------------------------------------------
+   7. Expander (Clean Collapsible Accordions)
+   ------------------------------------------------------------- */
+div[data-testid="stExpander"] {
+    background: var(--dv-surface) !important;
+    border: 1.5px solid var(--dv-border) !important;
+    border-radius: var(--dv-radius-sm) !important;
+    overflow: hidden !important;
+    margin-top: 14px !important;
+    box-shadow: var(--dv-shadow-sm) !important;
+}
+
+div[data-testid="stExpander"] details summary {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 12px 18px !important;
+    cursor: pointer !important;
+    background: var(--dv-surface) !important;
+    position: relative !important;
+}
+
+/* Ensure Chevron icon has fixed width, zero text bleed, and cannot overlap header text */
+div[data-testid="stExpander"] details summary svg,
+div[data-testid="stExpander"] details summary [data-testid="stIconMaterial"],
+div[data-testid="stExpander"] details summary .material-symbols-rounded,
+div[data-testid="stExpander"] details summary div[data-testid*="Chevron"],
+div[data-testid="stExpander"] details summary span[data-testid*="Chevron"],
+div[data-testid="stExpander"] details summary span[data-testid*="Icon"] {
+    width: 20px !important;
+    min-width: 20px !important;
+    max-width: 20px !important;
+    height: 20px !important;
+    max-height: 20px !important;
+    flex-shrink: 0 !important;
+    margin: 0 4px 0 0 !important;
+    color: var(--dv-brand-dark) !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-weight: 400 !important;
+}
+
+/* Expander Header Title: cleanly flexed and never overlapped */
+div[data-testid="stExpander"] details summary [data-testid="stMarkdownContainer"],
+div[data-testid="stExpander"] details summary [data-testid="stMarkdownContainer"] p,
+div[data-testid="stExpander"] details summary > p {
+    margin: 0 !important;
+    font-weight: 700 !important;
+    font-size: 0.925rem !important;
+    color: var(--dv-text-main) !important;
+    flex: 1 1 auto !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+}
+
+/* -------------------------------------------------------------
+   8. Document Preview Card & Image Sizing
+   ------------------------------------------------------------- */
+.dv-preview-card {
+    background: var(--dv-surface);
+    border: 1.5px solid var(--dv-border);
+    border-radius: var(--dv-radius);
+    padding: 16px 20px;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--dv-shadow-sm);
+}
+
+div[data-testid="stImage"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 6px auto !important;
+    text-align: center !important;
+}
+
+div[data-testid="stImage"] > img,
+div[data-testid="stImage"] img {
+    max-width: 100% !important;
+    max-height: 260px !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    border-radius: 8px !important;
+    border: 1.5px solid var(--dv-border) !important;
+    box-shadow: var(--dv-shadow-sm) !important;
+    margin: 0 auto !important;
+    display: block !important;
+}
+
+div[data-testid="stImage"] [data-testid="stImageCaption"] {
+    text-align: center !important;
+    font-size: 0.775rem !important;
+    color: var(--dv-text-secondary) !important;
+    margin-top: 6px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+}
+
+.dv-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    background-color: #E3FDFD;
+    border: 1px solid var(--dv-border);
+    border-radius: var(--dv-radius-sm);
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 0.8rem;
+}
+
+.dv-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--dv-text-secondary) !important;
+}
+
+.dv-meta-val {
+    font-weight: 700;
+    color: var(--dv-text-main) !important;
+    min-width: 0;
+}
+
+.dv-meta-val code {
+    word-break: break-all;
+    overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------
+   9. High-Visibility Verdict Banner Cards (Distinct Status)
+   ------------------------------------------------------------- */
+.dv-verdict {
+    border-radius: var(--dv-radius);
+    padding: 18px 22px;
+    margin-bottom: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.dv-verdict::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+}
+
+/* Low Suspicion / Authentic Baseline */
+.dv-verdict-low {
+    background: var(--dv-success-bg);
+    border: 1.5px solid var(--dv-success-border);
+    box-shadow: 0 4px 16px var(--dv-success-glow);
+}
+.dv-verdict-low::before { background-color: var(--dv-success-border); }
+.dv-verdict-low .dv-verdict-title { color: var(--dv-success-text) !important; }
+.dv-verdict-low .dv-verdict-badge {
+    background: rgba(16, 185, 129, 0.16);
+    color: var(--dv-success-text) !important;
+    border: 1px solid var(--dv-success-border);
+}
+.dv-verdict-low .dv-verdict-score-val { color: var(--dv-success-text) !important; }
+
+/* Review Required / Inconclusive */
+.dv-verdict-med {
+    background: var(--dv-warning-bg);
+    border: 1.5px solid var(--dv-warning-border);
+    box-shadow: 0 4px 16px var(--dv-warning-glow);
+}
+.dv-verdict-med::before { background-color: var(--dv-warning-border); }
+.dv-verdict-med .dv-verdict-title { color: var(--dv-warning-text) !important; }
+.dv-verdict-med .dv-verdict-badge {
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--dv-warning-text) !important;
+    border: 1px solid var(--dv-warning-border);
+}
+.dv-verdict-med .dv-verdict-score-val { color: var(--dv-warning-text) !important; }
+
+/* Potential Tampering / High Risk */
+.dv-verdict-high {
+    background: var(--dv-danger-bg);
+    border: 1.5px solid var(--dv-danger-border);
+    box-shadow: 0 4px 16px var(--dv-danger-glow);
+}
+.dv-verdict-high::before { background-color: var(--dv-danger-border); }
+.dv-verdict-high .dv-verdict-title { color: var(--dv-danger-text) !important; }
+.dv-verdict-high .dv-verdict-badge {
+    background: rgba(239, 68, 68, 0.16);
+    color: var(--dv-danger-text) !important;
+    border: 1px solid var(--dv-danger-border);
+}
+.dv-verdict-high .dv-verdict-score-val { color: var(--dv-danger-text) !important; }
+
+.dv-verdict-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.725rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 6px;
+}
+
+.dv-verdict-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.dv-verdict-desc {
+    font-size: 0.85rem;
+    color: var(--dv-text-main) !important;
+    margin-top: 6px;
+    max-width: 660px;
+    line-height: 1.5;
+}
+
+.dv-verdict-meta {
+    font-size: 0.8rem;
+    color: var(--dv-text-secondary) !important;
+    margin-top: 8px;
+    font-weight: 600;
+}
+
+.dv-verdict-progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background: rgba(8, 51, 68, 0.12);
+    margin: 8px 0 6px 0;
+    overflow: hidden;
+}
+
+.dv-verdict-progress-fill {
+    height: 100%;
+    border-radius: 9999px;
+}
+
+.dv-verdict-low .dv-verdict-progress-fill { background-color: var(--dv-success-border); }
+.dv-verdict-med .dv-verdict-progress-fill { background-color: var(--dv-warning-border); }
+.dv-verdict-high .dv-verdict-progress-fill { background-color: var(--dv-danger-border); }
+
+.dv-verdict-score-box {
+    text-align: right;
+    min-width: 150px;
+    padding-left: 18px;
+    border-left: 1.5px solid var(--dv-border);
+    flex-shrink: 0;
+}
+
+.dv-verdict-score-val {
+    font-size: 2.2rem;
+    font-weight: 900;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+
+.dv-verdict-score-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--dv-text-main) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+}
+
+.dv-verdict-score-sub {
+    font-size: 0.725rem;
+    color: var(--dv-text-secondary) !important;
+    margin-top: 2px;
+    font-weight: 600;
+}
+
+/* -------------------------------------------------------------
+   10. Key Evidence Metric Summary Tiles (Responsive & Readable)
+   ------------------------------------------------------------- */
+div[data-testid="stHorizontalBlock"]:has(.dv-metric-tile) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+}
+
+div[data-testid="stHorizontalBlock"]:has(.dv-metric-tile) > div {
+    flex: 1 1 180px !important;
+    min-width: 140px !important;
+}
+
+.dv-evidence-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0.25rem 0 0.65rem 0;
+}
+
+.dv-evidence-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--dv-text-main);
+    letter-spacing: -0.015em;
+}
+
+.dv-evidence-note {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--dv-text-secondary);
+}
+
+.dv-metric-tile {
+    background: #FFFFFF;
+    border: 1.5px solid var(--dv-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--dv-shadow-sm);
+    transition: all 0.2s ease;
+    min-height: 104px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.dv-metric-tile:hover {
+    border-color: var(--dv-border-accent);
+    background: #f5ffff;
+    box-shadow: var(--dv-shadow-md);
+}
+
+.dv-metric-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--dv-text-secondary) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+}
+
+.dv-metric-value {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--dv-text-main) !important;
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.25;
+}
+
+.dv-metric-note {
+    font-size: 0.725rem;
+    color: var(--dv-text-secondary) !important;
+    margin-top: 3px;
+    font-weight: 500;
+}
+
+/* -------------------------------------------------------------
+   11. Field-Level Cards, Analysis Progress & Calibration Cards
+   ------------------------------------------------------------- */
+.dv-field-card {
+    background: var(--dv-surface);
+    border: 1.5px solid var(--dv-border);
+    border-radius: var(--dv-radius-sm);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: var(--dv-shadow-sm);
+}
+
+.dv-field-name {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--dv-text-main) !important;
+}
+
+.dv-field-badge-low {
+    font-size: 0.725rem;
+    font-weight: 700;
+    color: var(--dv-success-text) !important;
+    background: var(--dv-success-bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--dv-success-border);
+}
+
+.dv-field-badge-high {
+    font-size: 0.725rem;
+    font-weight: 700;
+    color: var(--dv-danger-text) !important;
+    background: var(--dv-danger-bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--dv-danger-border);
+}
+
+.dv-analysis-card {
+    background: var(--dv-surface);
+    border: 1.5px solid var(--dv-brand-dark);
+    border-radius: var(--dv-radius);
+    padding: 18px 22px;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--dv-shadow-md);
+}
+
+.dv-analysis-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--dv-brand-dark) !important;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dv-analysis-sub {
+    font-size: 0.85rem;
+    color: var(--dv-text-secondary) !important;
+    line-height: 1.45;
+}
+
+.dv-analysis-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 0.8rem;
+    color: var(--dv-text-main) !important;
+    font-weight: 600;
+}
+
+.dv-analysis-steps span {
+    background: #E3FDFD;
+    border: 1px solid var(--dv-border);
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+
+.dv-calibration-card {
+    background: var(--dv-surface);
+    border: 1.5px solid var(--dv-border);
+    border-radius: var(--dv-radius-sm);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--dv-shadow-sm);
+}
+
+.dv-calibration-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--dv-text-secondary) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+}
+
+.dv-calibration-value {
+    font-size: 2.1rem;
+    font-weight: 900;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--dv-brand-dark) !important;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+}
+
+.dv-calibration-note {
+    font-size: 0.825rem;
+    color: var(--dv-text-main) !important;
+    margin-top: 8px;
+    line-height: 1.45;
+}
+
+.dv-decision-rule {
+    background: #E3FDFD;
+    border-left: 4px solid var(--dv-brand-dark);
+    border-radius: 4px 8px 8px 4px;
+    padding: 12px 16px;
+    font-size: 0.825rem;
+    color: var(--dv-text-main) !important;
+    line-height: 1.5;
+    margin-top: 10px;
+}
+
+/* -------------------------------------------------------------
+   12. Tabs & Buttons (Accessible Contrast)
+   ------------------------------------------------------------- */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+    border-bottom: 1.5px solid var(--dv-border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+}
+
+.stTabs [data-baseweb="tab"] {
+    height: auto !important;
+    min-height: 40px !important;
+    white-space: nowrap !important;
+    background-color: transparent;
+    border-radius: 9px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--dv-text-secondary) !important;
+    padding: 8px 16px;
+    border: none;
+    transition: all 0.15s ease-in-out;
+}
+
+.stTabs [data-baseweb="tab"]:hover {
+    color: var(--dv-text-main) !important;
+    background-color: var(--dv-bg);
+}
+
+.stTabs [aria-selected="true"] {
+    background-color: var(--dv-surface) !important;
+    color: var(--dv-text-main) !important;
+    font-weight: 800 !important;
+    border-radius: 9px !important;
+    border-bottom: none !important;
+}
+
+@keyframes dvTabPanelEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.st-key-dv_evidence_panel .stTabs [data-baseweb="tab-panel"]:not([hidden]) {
+    animation: dvTabPanelEnter 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .st-key-dv_evidence_panel .stTabs [data-baseweb="tab-panel"]:not([hidden]) {
+        animation: none !important;
+    }
+}
+
+/* Buttons */
+div.stButton > button,
+div.stDownloadButton > button {
+    border-radius: var(--dv-radius-sm) !important;
+    font-weight: 800 !important;
+    font-size: 0.9rem !important;
+    padding: 0.65rem 1.4rem !important;
+    transition: all 0.2s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+}
+
+/* Isolate any icons inside standard buttons */
+div.stButton > button [data-testid="stIconMaterial"],
+div.stDownloadButton > button [data-testid="stIconMaterial"],
+div.stButton > button .material-symbols-rounded,
+div.stDownloadButton > button .material-symbols-rounded {
+    font-family: 'Material Symbols Rounded', 'Material Icons' !important;
+    font-weight: 400 !important;
+    width: 1.25rem !important;
+    min-width: 1.25rem !important;
+    max-width: 1.25rem !important;
+    height: 1.25rem !important;
+    max-height: 1.25rem !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Primary Button: #71C9CE with High-Contrast Dark Text (#083344) */
+div.stButton > button[kind="primary"],
+div.stDownloadButton > button[kind="primary"] {
+    background: var(--dv-brand-primary) !important;
+    border: 1.5px solid var(--dv-brand-dark) !important;
+    color: var(--dv-brand-dark) !important;
+    box-shadow: 0 2px 8px rgba(8, 51, 68, 0.12) !important;
+}
+
+div.stButton > button[kind="primary"]:hover,
+div.stDownloadButton > button[kind="primary"]:hover {
+    background: #5ebdc2 !important;
+    box-shadow: 0 4px 14px rgba(8, 51, 68, 0.22) !important;
+    transform: translateY(-1px) !important;
+}
+
+div.stButton > button[kind="secondary"],
+div.stDownloadButton > button[kind="secondary"] {
+    background: var(--dv-surface) !important;
+    border: 1.5px solid var(--dv-border) !important;
+    color: var(--dv-brand-dark) !important;
+    box-shadow: var(--dv-shadow-sm) !important;
+}
+
+div.stButton > button[kind="secondary"]:hover,
+div.stDownloadButton > button[kind="secondary"]:hover {
+    border-color: var(--dv-brand-dark) !important;
+    background: var(--dv-border) !important;
+}
+
+div.stButton > button:disabled,
+div.stButton > button[disabled] {
+    background: #d8f7f9 !important;
+    border: 1px solid var(--dv-border) !important;
+    color: #64748b !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+}
+
+/* -------------------------------------------------------------
+   13. Tables (Responsive Horizontal Scroll)
+   ------------------------------------------------------------- */
+div[data-testid="stTable"] {
+    overflow-x: auto !important;
+}
+
+div[data-testid="stTable"] table {
+    width: 100% !important;
+    min-width: 540px !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border-radius: var(--dv-radius-sm) !important;
+    overflow: hidden !important;
+    border: 1.5px solid var(--dv-border) !important;
+    background-color: var(--dv-surface) !important;
+}
+
+div[data-testid="stTable"] th {
+    background: var(--dv-border) !important;
+    color: var(--dv-brand-dark) !important;
+    font-size: 0.75rem !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    padding: 10px 14px !important;
+    border-bottom: 1px solid var(--dv-border) !important;
+}
+
+div[data-testid="stTable"] td {
+    padding: 10px 14px !important;
+    color: var(--dv-text-main) !important;
+    font-size: 0.85rem !important;
+    border-bottom: 1px solid var(--dv-border) !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+}
+
+div[data-testid="stTable"] tr:nth-child(even) td {
+    background: #d4f4f7 !important;
+}
+
+/* -------------------------------------------------------------
+   14. Streamlit Alerts & Status Banners
+   ------------------------------------------------------------- */
+div[data-testid="stAlert"] {
+    border-radius: var(--dv-radius-sm) !important;
+    padding: 12px 16px !important;
+}
+
+/* Info Alert */
+div[data-testid="stAlert"]:has([data-testid="stNotificationContentInfo"]) {
+    background-color: var(--dv-surface) !important;
+    border: 1.5px solid var(--dv-border-accent) !important;
+    color: var(--dv-text-main) !important;
+}
+
+/* -------------------------------------------------------------
+   15. Footer
+   ------------------------------------------------------------- */
+.dv-footer {
+    text-align: center;
+    padding: 24px 0 16px 0;
+    color: var(--dv-text-secondary) !important;
+    font-size: 0.775rem;
+    border-top: 1.5px solid var(--dv-border);
+    margin-top: 3.5rem;
+    line-height: 1.6;
+}
+
+.dv-verdict-meta {
+    font-size: 0.8rem;
+    color: var(--dv-text-secondary) !important;
+    margin-top: 8px;
+    font-weight: 600;
+}
+
+.dv-verdict-progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background: rgba(8, 51, 68, 0.12);
+    margin: 8px 0 6px 0;
+    overflow: hidden;
+}
+
+.dv-verdict-progress-fill {
+    height: 100%;
+    border-radius: 9999px;
+}
+
+.dv-verdict-low .dv-verdict-progress-fill { background-color: var(--dv-success-border); }
+.dv-verdict-med .dv-verdict-progress-fill { background-color: var(--dv-warning-border); }
+.dv-verdict-high .dv-verdict-progress-fill { background-color: var(--dv-danger-border); }
+
+/* -------------------------------------------------------------
+   16. Mobile & Small Screen Adaptations
+   ------------------------------------------------------------- */
+@media (max-width: 768px) {
+    .block-container {
+        padding-left: 0.8rem !important;
+        padding-right: 0.8rem !important;
+    }
+    .dv-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .dv-header-badges {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    .dv-verdict {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .stTabs [data-baseweb="tab-list"] {
+        flex-wrap: wrap !important;
+        overflow-x: visible !important;
+        gap: 6px !important;
+    }
+    .stTabs [data-baseweb="tab"] {
+        padding: 6px 10px !important;
+        font-size: 0.8rem !important;
+    }
+    .dv-verdict-score-box {
+        text-align: left;
+        border-left: none;
+        border-top: 1.5px solid var(--dv-border);
+        padding-left: 0;
+        padding-top: 12px;
+        width: 100%;
+    }
+}

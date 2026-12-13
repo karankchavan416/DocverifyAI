@@ -1,0 +1,10 @@
+{
+  "name": "srb_passport_25_fake_5_50",
+  "ctype": "Inpaint_and_Rewrite",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "srb_passport_25.jpg",
+  "second_src": "None",
+  "field": "nationality",
+  "second_field": "None"
+}

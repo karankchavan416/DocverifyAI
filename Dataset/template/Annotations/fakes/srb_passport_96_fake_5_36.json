@@ -1,0 +1,10 @@
+{
+  "name": "srb_passport_96_fake_5_36",
+  "ctype": "Inpaint_and_Rewrite",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "srb_passport_96.jpg",
+  "second_src": "None",
+  "field": "expiry_date2",
+  "second_field": "None"
+}

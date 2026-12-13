@@ -1,0 +1,10 @@
+{
+  "name": "est_id_83_fake_9_105",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "est_id_83.jpg",
+  "second_src": "est_id_69.jpg",
+  "field": "surname",
+  "second_field": "surname"
+}

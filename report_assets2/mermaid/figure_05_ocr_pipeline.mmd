@@ -1,0 +1,16 @@
+flowchart TD
+    I[Document image] --> Q[Image quality check]
+    Q --> OCR[Tesseract OCR]
+    OCR --> TXT[Normalized text]
+    TXT --> F[Field pattern extraction]
+    F --> V[Document type and field rules]
+    V --> E[Evidence: extracted, missing, or mismatch]
+    Q --> C[OCR confidence and readability status]
+    C --> E
+    E --> G[Evidence fusion with visual signals]
+    G --> S[Report field summary]
+    classDef start fill:#EAF2F8,stroke:#2E5D78,color:#17324D
+    classDef core fill:#E8F5F0,stroke:#27866D,color:#143D32
+    classDef result fill:#FFF3DB,stroke:#B7791F,color:#51370A
+    class I,Q,OCR,TXT,F,V core
+    class E,G,S result

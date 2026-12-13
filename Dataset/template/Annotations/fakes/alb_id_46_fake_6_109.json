@@ -1,0 +1,10 @@
+{
+  "name": "alb_id_46_fake_6_109",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "alb_id_46.jpg",
+  "second_src": "alb_id_98.jpg",
+  "field": "number",
+  "second_field": "number"
+}

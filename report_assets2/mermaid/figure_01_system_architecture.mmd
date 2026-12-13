@@ -1,0 +1,27 @@
+flowchart LR
+    U[User] --> UI[Streamlit interface]
+    UI --> UP[Upload and file validation]
+    UP --> PRE[Decode, normalize, and resize]
+    PRE -->|In memory| G[Global EfficientNet B0 classifier]
+    PRE -->|Overlapping crops| L[Local patch classifier]
+    PRE --> F[Image forensic features\nELA, noise, sharpness, color]
+    PRE --> O[OCR and field checks\nTesseract, format rules]
+    G --> X[Feature and probability fusion]
+    L --> X
+    F --> X
+    O --> X
+    X --> CAL[Calibration and threshold policy]
+    CAL --> DEC{Decision}
+    DEC -->|Likely genuine| R[Result with evidence summary]
+    DEC -->|Likely altered| R
+    DEC -->|Manual review| R
+    R --> PDF[Downloadable PDF report]
+    R --> UI
+    classDef input fill:#EAF2F8,stroke:#2E5D78,color:#17324D,stroke-width:1.5px
+    classDef model fill:#E8F5F0,stroke:#27866D,color:#143D32,stroke-width:1.5px
+    classDef fusion fill:#FFF3DB,stroke:#B7791F,color:#51370A,stroke-width:1.5px
+    classDef output fill:#F1ECF8,stroke:#7053A3,color:#30234A,stroke-width:1.5px
+    class U,UI,UP,PRE input
+    class G,L,F,O model
+    class X,CAL,DEC fusion
+    class R,PDF output

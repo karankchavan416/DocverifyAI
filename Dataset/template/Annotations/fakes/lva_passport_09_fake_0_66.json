@@ -1,0 +1,10 @@
+{
+  "name": "lva_passport_09_fake_0_66",
+  "ctype": "Inpaint_and_Rewrite",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "lva_passport_09.jpg",
+  "second_src": "None",
+  "field": "id_number",
+  "second_field": "None"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "aze_passport_42_fake_3_105",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "aze_passport_42.jpg",
+  "second_src": "aze_passport_33.jpg",
+  "field": "signature",
+  "second_field": "signature"
+}

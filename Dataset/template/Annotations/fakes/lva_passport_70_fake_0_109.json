@@ -1,0 +1,10 @@
+{
+  "name": "lva_passport_70_fake_0_109",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "lva_passport_10.jpg",
+  "second_src": "lva_passport_70.jpg",
+  "field": "mrz_line0",
+  "second_field": "mrz_line0"
+}

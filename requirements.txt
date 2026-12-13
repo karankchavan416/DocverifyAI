@@ -1,0 +1,20 @@
+# DocVerify: AI-Based Document Verification and Forgery Detection System
+# Exact Reproducible Dependencies (Verified on Python 3.13.15, Windows 11 x64)
+# Note: Active environment uses CPU-only PyTorch (torch.__version__ == 2.15.0+cpu).
+#       Pinned as torch==2.15.0 (PEP 440) so both PyPI and CPU/CUDA wheel indexes resolve cleanly.
+
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+scikit-learn==1.9.1
+joblib==1.6.0
+pillow==13.0.0
+opencv-python-headless==5.0.0.93
+matplotlib==3.11.2
+seaborn==0.13.2
+easyocr==1.7.2
+reportlab==5.1.0
+streamlit==1.66.1
+tqdm==4.70.1

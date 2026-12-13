@@ -1,0 +1,10 @@
+{
+  "name": "fin_id_18_fake_7_111",
+  "ctype": "Crop_and_Replace",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "fin_id_30.jpg",
+  "second_src": "fin_id_18.jpg",
+  "field": "birth_date",
+  "second_field": "birth_date"
+}

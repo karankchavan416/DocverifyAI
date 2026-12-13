@@ -1,0 +1,10 @@
+{
+  "name": "rus_internalpassport_02_fake_1_52",
+  "ctype": "Inpaint_and_Rewrite",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "rus_internalpassport_02.jpg",
+  "second_src": "None",
+  "field": "birth_place_line1",
+  "second_field": "None"
+}

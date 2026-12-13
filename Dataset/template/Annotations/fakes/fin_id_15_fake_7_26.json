@@ -1,0 +1,10 @@
+{
+  "name": "fin_id_15_fake_7_26",
+  "ctype": "Inpaint_and_Rewrite",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "fin_id_15.jpg",
+  "second_src": "None",
+  "field": "surname",
+  "second_field": "None"
+}

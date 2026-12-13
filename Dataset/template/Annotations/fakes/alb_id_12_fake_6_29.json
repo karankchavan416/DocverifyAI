@@ -1,0 +1,10 @@
+{
+  "name": "alb_id_12_fake_6_29",
+  "ctype": "Inpaint_and_Rewrite",
+  "loader": "Midv2020",
+  "shift": "None",
+  "src": "alb_id_12.jpg",
+  "second_src": "None",
+  "field": "birth_place",
+  "second_field": "None"
+}

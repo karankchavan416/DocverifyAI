@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as Streamlit UI
+    participant Prep as Preprocessor
+    participant Models as CNN models
+    participant Forensics as Forensic analyzer
+    participant OCR as OCR and rules
+    participant Fusion as Fusion policy
+    participant PDF as Report builder
+    User->>UI: Upload supported document image
+    UI->>Prep: Validate type, size, decode image
+    Prep->>Models: Normalized image and local crops
+    par Parallel evidence extraction
+        Models->>Models: Global and patch predictions
+    and
+        Prep->>Forensics: Image array
+        Forensics->>Forensics: ELA, noise, sharpness, color features
+    and
+        Prep->>OCR: Image array
+        OCR->>OCR: Text, fields, and format checks
+    end
+    Models-->>Fusion: Model probabilities
+    Forensics-->>Fusion: Forensic features
+    OCR-->>Fusion: OCR evidence and status
+    Fusion->>Fusion: Calibrate, apply threshold policy
+    Fusion-->>UI: Category, score, and evidence summary
+    UI->>PDF: Build report on explicit request
+    PDF-->>User: Downloadable screening report
+    Note over UI,PDF: Uploaded image is processed in the application flow; no durable archive is assumed.
