@@ -233,4 +233,3 @@ DocverifyAI/
 - Re-fit and validate probability calibration on an independent calibration split using cross-fitted predictions.
 - Evaluate generalization across broader capture devices, lighting conditions, and synthetic forgery techniques.
 
-authoe : karan
