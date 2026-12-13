@@ -232,3 +232,5 @@ DocverifyAI/
 - Expand canonical layout coverage beyond the current 10 identity document templates.
 - Re-fit and validate probability calibration on an independent calibration split using cross-fitted predictions.
 - Evaluate generalization across broader capture devices, lighting conditions, and synthetic forgery techniques.
+
+authoe : karan
